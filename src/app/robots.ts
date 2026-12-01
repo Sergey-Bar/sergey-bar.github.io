@@ -7,7 +7,8 @@ export const dynamic = "force-static";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: `${site.domain}/sitemap.xml`,
+    // Crawlers read only this host-root robots.txt, so project sites served under this host list their sitemaps here.
+    sitemap: [`${site.domain}/sitemap.xml`, `${site.domain}/Penny/sitemap.xml`],
     host: site.domain,
   };
 }
