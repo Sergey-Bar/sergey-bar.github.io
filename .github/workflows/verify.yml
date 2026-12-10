@@ -108,8 +108,7 @@ jobs:
       - name: Tests
         run: npm run test:e2e
 
-      # The report is published next to the pages by the deploy job, so the
-      # site can link the evidence it claims. Uploaded on failure too.
+      # Kept with the run, not published with the site. Uploaded on failure too.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -149,20 +148,11 @@ jobs:
       # This artifact comes from a build nothing else has inspected. Assert the
       # files the deployment depends on before anything is uploaded: without
       # .nojekyll, Jekyll strips _next/ and the published site has no JavaScript.
-      # The Playwright report from this run ships at /qa/report/. It is added
-      # after the build and after the budget script has run elsewhere, so its
-      # own index.html files never count as routes.
-      - uses: actions/download-artifact@v4
-        with:
-          name: playwright-report
-          path: out/qa/report
-
       - name: Artifact must be complete
         run: |
           test -f out/.nojekyll
           test -f out/index.html
           test -f out/404.html
-          test -f out/qa/report/index.html
 
       - uses: actions/configure-pages@v5
 

@@ -29,17 +29,26 @@ never arrives cannot leave the screen up; and it never shows with motion
 under `prefers-reduced-motion`, or without JavaScript.
 
 The page opens on the hero: the name as the page's only `h1`, the role, the
-one-line pitch, three minimal links (LinkedIn, Email, GitHub: an outline, an icon
+pitch set large as the page's statement, three outcomes that back it (the entries in
+`src/content/metrics.ts` that carry a `hero` line: a figure over what it counts,
+side by side under a rule, as plain lines on a phone), three minimal links (LinkedIn, Email, GitHub: an outline, an icon
 and its name, no CV button) and
-the portrait, with the employers underneath on one line. The IAF emblem is
+the portrait, with the employers underneath on one line and, under them, one
+sentence from a direct manager's recommendation set large (the `pull` field in
+`src/content/recommendations.ts`; the build fails if it is not verbatim in the
+quote). The IAF emblem is
 the official one as drawn, white with navy line work. The wordmarks are white
 versions of each company's own logo, made for the dark ground and kept next
 to their sources in `public/logos/` (`*-on-dark`): FLIR without its tagline,
 Nova without the small print that turned to dots, Enabley without the outline
 and shadow baked into its PNG. Then eight
 numbered sections, each an `h2` with a lead paragraph and its cards: About me,
-Experience, Toolbox, Recommendations, Projects, Case studies, Contact,
-Something fun. Long cards keep progressive disclosure: a project shows its
+Case studies, Projects, Experience, Recommendations, Toolbox, Contact,
+Something fun. The evidence leads: the work and the products come before the
+list of roles, and the toolbox, a list of names, comes last before Contact. The
+order lives in two places that must agree, `topics` in `src/home/topics.ts`
+(the numbers, the contents, the chips) and `Sections` in
+`src/home/sections.tsx`. Long cards keep progressive disclosure: a project shows its
 figure, its one-line pitch and the repository, with how it works and its
 numbers behind one line; a case study shows the problem, the outcome and one
 figure, with the approach and evidence behind one line; a role shows its scope
@@ -122,6 +131,17 @@ rather than a gap's height below it.
 Blue, white and black, after the LinkedIn profile. Near-black ground, a dark
 grey panel, LinkedIn blue for fills, a brighter blue for text and glows on
 black, and white type. Every status mark is a blue; there is no second hue.
+
+There are two grounds, light and dark. The page is light unless the reader
+picks another with the small button in the top right corner, which steps
+through light, dark and auto (the device's `prefers-color-scheme`) and stores
+the choice. Every colour token is written once as `light-dark(light, dark)`; the
+root's `data-theme` sets `color-scheme`, and `--light` (0 or 1) carries the same
+answer to the few values a colour function cannot hold (the ambient light's
+opacity, the white wordmarks' inversion). Beside it, an accessibility button
+opens three reading aids: larger text, higher contrast and reduced motion. Each
+is an attribute on the root, restored by the layout's inline script before the
+first paint.
 The ambient light is three pre-blurred radial gradients moved on the
 compositor, placed to echo the profile banner's glow.
 
@@ -160,11 +180,12 @@ No animation library. Motion is one vocabulary in `globals.css`: `--ease-out`
 for anything entering, `--ease-in-out` for anything moving on screen,
 `--ease-spring` (a damped spring sampled into `linear()`, under 4% overshoot)
 for what lands, never ease-in on a control, interaction feedback under 300ms,
-and the longer durations reserved for the opening screen and for content that
-scrolls into view. Nothing is hidden for an entrance until the motion director
-has looked: its observer's first report is the page as it opened, and only
-what is off screen then is armed (`data-armed`) to fade in and count up when
-it arrives. A reload that restores the scroll, or an address that lands on a
+and the longer durations reserved for the opening screen. Nothing fades or
+rises into place on scroll: content is there when the reader reaches it. Two
+things do arrive, a figure that counts up and the scan's meter that fills,
+and only when they were off screen as the page opened (the motion director's
+observer reports the page as it opened first, and arms, `data-armed`, only
+what is out of view then). A reload that restores the scroll, or an address that lands on a
 section, shows what is in view as it is, with the final figures, so a refresh
 never blinks. A reload (or a return through history) with a section's hash in
 the URL used to restore the scroll and then glide to the heading, because the
@@ -178,10 +199,10 @@ an empty state. The portrait does not move; only the thin ring around it turns. 
 the page, moved on the compositor from window-level events so it can never be
 left behind; it fades when the pointer leaves the document and does not exist
 on touch screens. Looping ambience (the ring, the shimmer, the
-background light) stops entirely under `prefers-reduced-motion`. There is no
-control of the site's own: the system's setting is the preference (an old
-stored "pause" from an earlier version is cleared by the layout's script, so
-nobody is left stuck with no way back). Nothing on the page waits for an
+background light) stops entirely under `prefers-reduced-motion`, and when the
+reader turns on "Reduce motion" in the accessibility menu (an old stored
+"pause" from an earlier version is cleared by the layout's script, so nobody is
+left stuck with no way back). Nothing on the page waits for an
 animation to be read, so reduced motion changes only the light.
 
 The toolbox has a small search island, matching disciplines and tool names.
@@ -330,9 +351,8 @@ keyboard shortcuts, focus never hidden under the ask bar, the opening screen
 (once a session, lifted by a key, never under reduced motion), projects folded
 behind one line, the pause control overlapping nothing, the game, and the 404
 (with the old long pages gone), at desktop and phone sizes, with an axe-core audit
-(WCAG 2.2 A and AA) of each state. CI runs it on every push; the deploy job
-downloads the HTML report and publishes it at `/qa/report/`, which the case
-studies section links. Traces, screenshots and video are kept on failure. `npm run verify`
+(WCAG 2.2 A and AA) of each state. CI runs it on every push and keeps the HTML
+report with the run; it is not published with the site. Traces, screenshots and video are kept on failure. `npm run verify`
 ends with it.
 
 ## Case studies

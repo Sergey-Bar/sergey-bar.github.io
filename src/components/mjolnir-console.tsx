@@ -32,7 +32,7 @@ export function MjolnirConsole() {
   const threshold = worthyThreshold();
 
   return (
-    <div className="evidence-panel mt-10" data-reveal="meter">
+    <div className="evidence-panel mt-6" data-reveal="meter">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h3 className="t-title text-ink">Inside a recorded scan</h3>
         <span className="data text-muted">

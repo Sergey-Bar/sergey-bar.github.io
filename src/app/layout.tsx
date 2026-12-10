@@ -63,8 +63,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050608",
-  colorScheme: "dark",
+  // The browser's own chrome matches the light ground, the page's default.
+  themeColor: "#f6f7fa",
+  colorScheme: "light",
   // The composer is fixed to the bottom; the virtual keyboard must shrink the
   // layout viewport rather than cover it.
   interactiveWidget: "resizes-content",
@@ -77,6 +78,9 @@ export const viewport: Viewport = {
  * here too: once per browser session, never under reduced motion, never for a
  * script-less visitor (who gets no
  * `data-boot` and so never a screen that only a script would lift).
+ * A reader's chosen ground (light or dark) and reading aids (larger text,
+ * higher contrast, reduced motion) are restored here as well, before the first
+ * paint, so the page never flashes the other state.
  *
  * A reload, or a return through history, with a section's hash in the URL
  * would have the browser restore the scroll and then glide to the fragment.
@@ -85,8 +89,11 @@ export const viewport: Viewport = {
  */
 const motionFlag =
   'try{var d=document.documentElement;d.dataset.js="";' +
+  'var L=localStorage,t=L.getItem("theme"),c=L.getItem("calm");if(t==="dark"||t==="auto")d.dataset.theme=t;' +
+  'if(L.getItem("text"))d.dataset.text="large";if(L.getItem("contrast"))d.dataset.contrast="more";' +
+  'if(c){d.dataset.calm="";d.dataset.motion="off"}' +
   'localStorage.removeItem("motion");' +
-  'if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&' +
+  'if(!c&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&' +
   'location.pathname==="/"&&!sessionStorage.getItem("booted"))' +
   '{d.dataset.boot="";sessionStorage.setItem("booted","1")}' +
   'var n=performance.getEntriesByType("navigation")[0];' +

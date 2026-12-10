@@ -4,18 +4,23 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 /**
- * The motion preference is the system's: with `prefers-reduced-motion` nothing
- * moves (the stylesheet and this director both read it). There is no control
- * of the site's own.
+ * Nothing moves when the system asks for reduced motion, or when the reader
+ * turns motion down in the page's accessibility menu (the root's `data-calm`,
+ * announced by a `calmchange` event). The stylesheet and this director both
+ * read the answer.
  */
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(media.matches);
+    const update = () => setReduced(media.matches || "calm" in document.documentElement.dataset);
     update();
     media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
+    window.addEventListener("calmchange", update);
+    return () => {
+      media.removeEventListener("change", update);
+      window.removeEventListener("calmchange", update);
+    };
   }, []);
   return reduced;
 }
@@ -33,27 +38,15 @@ export function MotionDirector() {
   }, [enabled]);
 
   /**
-   * Scroll reveals. Each `[data-reveal]` element, and each `[data-reveal-stagger]`
-   * group, gets `data-in` the first time it crosses into the lower 92% of the
-   * viewport, and is then left alone: the reveal is a one-time arrival, not a
-   * scroll-linked effect. Children of a stagger group carry their index so the
-   * stylesheet can space them out. With reduced motion, or without an observer,
-   * everything is simply shown.
+   * Arrivals. A `[data-reveal]` element (the scan's meter, which fills) gets
+   * `data-in` the first time it crosses into the lower 92% of the viewport, and
+   * is then left alone. Nothing fades or rises into place: content is simply
+   * there when the reader reaches it. With reduced motion, or without an
+   * observer, everything is shown as finished.
    */
   useEffect(() => {
-    document
-      .querySelectorAll<HTMLElement>("[data-reveal-stagger]")
-      .forEach((group) => {
-        Array.from(group.children).forEach((child, index) => {
-          (child as HTMLElement).style.setProperty(
-            "--reveal-i",
-            String(Math.min(index, 8)),
-          );
-        });
-      });
-
     const targets = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-reveal], [data-reveal-stagger]"),
+      document.querySelectorAll<HTMLElement>("[data-reveal]"),
     ).filter((node) => !("in" in node.dataset));
     if (!targets.length) return;
 

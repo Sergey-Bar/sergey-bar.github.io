@@ -2,7 +2,9 @@
 
 /* ---------------------------------------------------------------------------
    Tokens.
-   The page is dark; colour is for topics. Every component reads semantic
+   The page has two grounds, dark and light, and follows the device unless the
+   reader picks one; each colour below is written as light-dark(light, dark).
+   Colour is for topics. Every component reads semantic
    tokens (paper, surface, ink, muted, line) so the two routes share one theme,
    and the seven topic hues give each conversation its own accent.
    --------------------------------------------------------------------------- */
@@ -12,15 +14,15 @@
      in OKLCH so every neutral sits on the blues' own hue (about 258°) and the
      steps between them are even to the eye; the greys lean a little further
      into the blue than plain sRGB greys would. */
-  --color-paper: oklch(12.2% 0.009 262);
-  --color-surface: oklch(20.4% 0.014 261);
-  --color-surface-2: oklch(24.2% 0.016 258);
-  --color-ink: oklch(100% 0 0);
-  --color-muted: oklch(74.1% 0.02 256);
-  --color-line: oklch(28.8% 0.018 260);
-  --color-line-strong: oklch(35.8% 0.022 259);
+  --color-paper: light-dark(oklch(97.6% 0.006 262), oklch(12.2% 0.009 262));
+  --color-surface: light-dark(oklch(100% 0 0), oklch(20.4% 0.014 261));
+  --color-surface-2: light-dark(oklch(95.4% 0.01 258), oklch(24.2% 0.016 258));
+  --color-ink: light-dark(oklch(21% 0.025 262), oklch(100% 0 0));
+  --color-muted: light-dark(oklch(44% 0.028 258), oklch(74.1% 0.02 256));
+  --color-line: light-dark(oklch(90.5% 0.012 260), oklch(28.8% 0.018 260));
+  --color-line-strong: light-dark(oklch(78% 0.022 259), oklch(35.8% 0.022 259));
 
-  --color-hero-panel: oklch(17.7% 0.013 261);
+  --color-hero-panel: light-dark(oklch(95% 0.012 261), oklch(17.7% 0.013 261));
 
   /* Every status is a blue: the palette is blue, white and black, nothing else. */
   --color-accent: oklch(51.6% 0.163 255);
@@ -28,10 +30,10 @@
   --color-warn: oklch(64.6% 0.192 256);
   --color-critical: oklch(51.6% 0.163 255);
 
-  --color-accent-ink: oklch(72.2% 0.148 252);
-  --color-success-ink: oklch(78.7% 0.114 248);
-  --color-warn-ink: oklch(78.7% 0.114 248);
-  --color-critical-ink: oklch(72.2% 0.148 252);
+  --color-accent-ink: light-dark(oklch(46% 0.17 256), oklch(72.2% 0.148 252));
+  --color-success-ink: light-dark(oklch(44% 0.16 256), oklch(78.7% 0.114 248));
+  --color-warn-ink: light-dark(oklch(44% 0.16 256), oklch(78.7% 0.114 248));
+  --color-critical-ink: light-dark(oklch(46% 0.17 256), oklch(72.2% 0.148 252));
 
   /* Dark technical surfaces — evidence console, CI/pipeline, release gate */
   --color-dark-bg: #07080a;
@@ -47,7 +49,7 @@
      an ice tint for highlights, and a deep one for the ambient light. */
   --color-c-blue: oklch(51.6% 0.163 255);
   --color-c-sky: oklch(64.6% 0.192 256);
-  --color-c-ice: oklch(82.6% 0.089 252);
+  --color-c-ice: light-dark(oklch(42% 0.17 258), oklch(82.6% 0.089 252));
   --color-c-deep: oklch(40.9% 0.178 262);
 
   /* Apple's own faces where the device has them: SF Pro and SF Mono are system
@@ -141,22 +143,22 @@
   --dur-press: 120ms;
   --dur-hover: 160ms;
   --dur-ui: 240ms;
-  --dur-reveal: 800ms;
   --dur-stage: 900ms;
-  --stagger: 60ms;
 
-  --grad: linear-gradient(118deg in oklch, var(--color-c-blue), var(--color-c-sky));
-  --grad-text: linear-gradient(118deg in oklch, var(--color-c-sky), var(--color-c-ice) 70%, #ffffff);
-  --topic: var(--color-c-sky);
+  /* A fill that carries white text: it ends darker than the sky blue, which
+     holds white at only 3.3:1. This stop holds it at 4.7:1. */
+  --grad: linear-gradient(118deg in oklch, var(--color-c-blue), oklch(56% 0.18 256));
+  --grad-text: linear-gradient(118deg in oklch, var(--color-c-sky), var(--color-c-ice) 70%, var(--color-ink));
+  --topic: light-dark(var(--color-c-blue), var(--color-c-sky));
 
   /* Depth. A raised surface catches light on its top edge and a faint sheen
      down its face, and casts a short contact shadow plus a long soft one; a
      well set into a card is the reverse, shaded at its top edge. */
-  --edge: inset 0 1px 0 oklch(100% 0 0 / 0.07);
+  --edge: inset 0 1px 0 light-dark(oklch(100% 0 0 / 0.9), oklch(100% 0 0 / 0.07));
   --sheen: linear-gradient(180deg, oklch(100% 0 0 / 0.035), oklch(100% 0 0 / 0) 42%);
-  --elev-1: 0 1px 2px oklch(0% 0 0 / 0.35), 0 12px 32px -16px oklch(0% 0 0 / 0.7);
-  --elev-2: 0 2px 6px oklch(0% 0 0 / 0.3), 0 28px 64px -20px oklch(0% 0 0 / 0.8);
-  --well: inset 0 1px 3px oklch(0% 0 0 / 0.45);
+  --elev-1: 0 1px 2px light-dark(oklch(30% 0.04 260 / 0.08), oklch(0% 0 0 / 0.35)), 0 12px 32px -16px light-dark(oklch(30% 0.04 260 / 0.16), oklch(0% 0 0 / 0.7));
+  --elev-2: 0 2px 6px light-dark(oklch(30% 0.04 260 / 0.08), oklch(0% 0 0 / 0.3)), 0 28px 64px -20px light-dark(oklch(30% 0.04 260 / 0.22), oklch(0% 0 0 / 0.8));
+  --well: inset 0 1px 3px light-dark(oklch(30% 0.04 260 / 0.07), oklch(0% 0 0 / 0.45));
 }
 
 /* A wide-gamut screen gets the blues LinkedIn's sRGB cannot reach. */
@@ -171,9 +173,26 @@
 }
 
 @layer base {
+  /* The ground is light unless the reader picks another (the button in the
+     top corner sets data-theme): dark, or auto, which follows the device.
+     --light is the same answer as a number, for the few values a colour
+     function cannot carry. */
   :root {
-    color-scheme: dark;
+    color-scheme: light;
+    --light: 1;
     --gutter: 20px;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --light: 0;
+  }
+  :root[data-theme="auto"] {
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      --light: 0;
+    }
   }
 
   @media (min-width: 48rem) {
@@ -274,10 +293,16 @@
 
   @media (prefers-contrast: more) {
     :root {
-      --color-muted: #c3c8d8;
-      --color-line: #4a5070;
-      --color-line-strong: #6a7194;
+      --color-muted: light-dark(oklch(32% 0.03 258), #c3c8d8);
+      --color-line: light-dark(oklch(70% 0.03 260), #4a5070);
+      --color-line-strong: light-dark(oklch(50% 0.03 259), #6a7194);
     }
+  }
+  /* The same, asked for in the page's own accessibility menu. */
+  :root[data-contrast="more"] {
+    --color-muted: light-dark(oklch(32% 0.03 258), #c3c8d8);
+    --color-line: light-dark(oklch(70% 0.03 260), #4a5070);
+    --color-line-strong: light-dark(oklch(50% 0.03 259), #6a7194);
   }
 }
 
@@ -329,39 +354,6 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Scroll reveals (stagger groups inside cards).
-   The hidden state exists only for what the director armed (off screen when
-   the page opened), and only while motion is on: a reload never blinks what
-   is already in view.
-   --------------------------------------------------------------------------- */
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Arming hides at once (off screen, unseen); only the arrival is animated. */
-  [data-reveal][data-in],
-  [data-reveal-stagger][data-in] > * {
-    transition:
-      opacity var(--dur-reveal) var(--ease-out),
-      transform var(--dur-reveal) var(--ease-out);
-    transition-delay: calc(var(--reveal-i, 0) * var(--stagger));
-  }
-
-  /* Only what the director armed, being off screen when the page opened. */
-  :root[data-js]:not([data-motion="off"]) [data-reveal][data-armed]:not([data-in]),
-  :root[data-js]:not([data-motion="off"]) [data-reveal-stagger][data-armed]:not([data-in]) > * {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  [data-reveal="rule"] {
-    transform-origin: left center;
-  }
-  :root[data-js]:not([data-motion="off"]) [data-reveal="rule"][data-armed]:not([data-in]) {
-    opacity: 1;
-    transform: scaleX(0);
-  }
-}
-
-/* ---------------------------------------------------------------------------
    The home page: one document, with the contents beside it and the ask bar
    under it.
    --------------------------------------------------------------------------- */
@@ -397,7 +389,8 @@
   width: 72vmax;
   height: 72vmax;
   border-radius: 50%;
-  opacity: 0.4;
+  /* Fainter on the light ground, where a blue wash is louder than on black. */
+  opacity: calc(0.4 - 0.2 * var(--light));
 }
 .orb-1 {
   right: -26vmax;
@@ -478,30 +471,43 @@
   background-clip: text;
   color: transparent;
 }
+/* The statement is the hero's second voice: set large and in ink, one sentence a line. */
 .hero-pitch {
-  margin-top: 16px;
-  max-width: 46ch;
-  font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
-  line-height: 1.6;
+  margin-top: 26px;
+  max-width: 22ch;
+  font-size: clamp(1.5rem, 2.9vw, 2.125rem);
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+/* Three outcomes as plain lines: the figure leads, and nothing is louder than the role. */
+.hero-proof { display: grid; gap: 7px; margin-top: 24px; max-width: 46ch; list-style: none; }
+.hero-proof li {
+  display: grid;
+  grid-template-columns: 3.6ch minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
+  font-size: 15px;
+  line-height: 1.45;
   color: var(--color-muted);
 }
-/* Minimal: an outline, an icon and its name; the only colour is the hover. */
-.hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; list-style: none; }
-.hero-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  padding: 0 18px 0 15px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 100px;
+.hero-proof strong {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink);
-  font-size: 14.5px;
-  font-weight: 500;
-  transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-.hero-link:hover { border-color: var(--color-ink); background: #ffffff0a; }
-.hero-link:active { transform: scale(0.97); }
+/* With room, the three stand side by side under a rule: the figure over what it counts. */
+@media (min-width: 48rem) {
+  .hero-proof { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; max-width: 44rem; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--color-line); }
+  .hero-proof li { display: block; font-size: 13.5px; line-height: 1.5; }
+  .hero-proof strong { display: block; margin-bottom: 6px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+}
+/* Minimal: the same outline button the cards use, with an icon and its name. */
+.hero-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; list-style: none; }
 
 .hero-portrait {
   position: relative;
@@ -518,7 +524,7 @@
   position: absolute;
   inset: -5px;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, var(--color-c-blue), var(--color-c-sky), #ffffff, var(--color-c-sky), var(--color-c-blue));
+  background: conic-gradient(from 0deg, var(--color-c-blue), var(--color-c-sky), light-dark(var(--color-c-deep), #ffffff), var(--color-c-sky), var(--color-c-blue));
   mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
   opacity: 0.85;
 }
@@ -528,7 +534,7 @@
   border-radius: 50%;
   overflow: hidden;
   background: var(--color-surface-2);
-  box-shadow: 0 30px 80px #0009, inset 0 0 0 1px #ffffff14;
+  box-shadow: 0 30px 80px light-dark(oklch(30% 0.05 260 / 0.22), #0009), inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 8%, transparent);
 }
 /* The file is already cropped to the face: no transform scaling, which would
    enlarge a rasterised texture and blur it. */
@@ -549,6 +555,13 @@
   border-top: 1px solid var(--color-line);
 }
 .hero-employers > .data { color: var(--color-muted); }
+/* What a manager says, set large under the employers: the page's one pulled quote. */
+.hero-quote { margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--color-line); }
+.hero-quote blockquote { max-width: 34ch; font-size: clamp(1.25rem, 2.3vw, 1.75rem); font-weight: 500; letter-spacing: -0.025em; line-height: 1.32; text-wrap: pretty; color: var(--color-ink); }
+.hero-quote figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 18px; font-size: 14px; color: var(--color-muted); }
+.hero-quote figcaption strong { font-weight: 600; color: var(--color-ink); }
+.hero-quote figcaption a { color: var(--color-ink); }
+@media (pointer: coarse) { .hero-quote figcaption a { display: inline-flex; align-items: center; min-height: 44px; } }
 
 @media (max-width: 47.99rem) {
   .hero { padding-top: 28px; }
@@ -557,7 +570,8 @@
   .hero-portrait { order: -1; width: 92px; margin: 4px 0 22px 5px; }
   .portrait-glow { inset: -30%; }
   .hero-links { gap: 8px; margin-top: 22px; }
-  .hero-link { padding: 0 15px 0 13px; font-size: 14px; }
+  /* Tighter, so the three stay on one row of a phone. */
+  .hero-links .action { padding-inline: 14px; gap: 8px; }
   .hero-employers { margin-top: 40px; }
 }
 
@@ -569,7 +583,8 @@
   justify-content: center;
   gap: 10px;
   min-height: 44px;
-  padding: 10px 18px;
+  /* The height is the min-height alone, so a bordered action is as tall as a filled one. */
+  padding: 0 18px;
   border-radius: 100px;
   font-size: 14px;
   font-weight: 500;
@@ -611,7 +626,7 @@
   padding: 0 12px 0 10px;
   border-radius: 100px;
   border: 1px solid var(--color-line-strong);
-  background: #ffffff05;
+  background: color-mix(in oklab, var(--color-ink) 2%, transparent);
   color: var(--color-ink);
   font-size: 13px;
   font-weight: 500;
@@ -631,8 +646,9 @@
 .composer-topics { display: flex; align-items: center; gap: 6px; padding: 4px 4px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--color-line); }
 .composer-topics[hidden] { display: none; }
 /* The default before the visitor chooses: closed beside the sidebar, which
-   already lists every section; open on a narrow screen. */
-@media (min-width: 64rem) {
+   already lists every section, and on a short screen, where it would cover the
+   page; open on a narrow, tall one. */
+@media (min-width: 64rem), (max-height: 600px) {
   .composer-topics[data-auto] { display: none; }
 }
 .composer-topics > .chips { display: contents; }
@@ -641,7 +657,7 @@
 .chips-routes > li:first-child { margin-left: auto; }
 .composer .chip-route { justify-content: center; width: 32px; padding: 0; }
 .chip-route svg { color: var(--color-ink); }
-.chip-route:hover { border-color: var(--color-ink); background: #ffffff0f; }
+.chip-route:hover { border-color: var(--color-ink); background: color-mix(in oklab, var(--color-ink) 6%, transparent); }
 .composer .chip[data-current] { border-color: color-mix(in oklab, var(--color-c-sky) 60%, transparent); background: color-mix(in oklab, var(--color-c-sky) 14%, transparent); }
 .chip-short { display: none; }
 @media (max-width: 47.99rem) {
@@ -716,14 +732,38 @@
   text-align: left;
   transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
 }
-.side-item:hover { background: #ffffff0a; color: var(--color-ink); }
+.side-item:hover { background: color-mix(in oklab, var(--color-ink) 4%, transparent); color: var(--color-ink); }
 .side-number { width: 20px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-muted); transition: color var(--dur-hover) var(--ease-out); }
 .side-item:hover .side-number { color: var(--color-ink); }
 /* The section in view: ink, its number lit, and a bar at the edge. */
-.side-item[aria-current="location"] { color: var(--color-ink); background: #ffffff08; font-weight: 550; }
+.side-item[aria-current="location"] { color: var(--color-ink); background: color-mix(in oklab, var(--color-ink) 3%, transparent); font-weight: 550; }
 .side-item[aria-current="location"] .side-number { color: var(--color-accent-ink); }
 .side-item[aria-current="location"]::before { content: ""; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-c-sky); }
 .side-profile svg { flex-shrink: 0; color: var(--color-ink); }
+/* The top corner: two small glyphs in one pill, the ground and the reading aids. */
+.page-controls { position: fixed; top: 12px; right: 14px; z-index: 31; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--color-line); border-radius: 999px; background: color-mix(in oklab, var(--color-paper) 78%, transparent); backdrop-filter: blur(12px); }
+.page-control { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--color-muted); cursor: pointer; transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out); }
+.page-control:hover { color: var(--color-ink); background: color-mix(in oklab, var(--color-ink) 6%, transparent); }
+.page-control:active { transform: scale(0.94); }
+/* On a phone the pill sits in the top bar, which is already a surface. */
+@media (max-width: 63.99rem) { .page-controls { top: 8px; right: calc(var(--gutter) - 8px); border-color: transparent; background: none; backdrop-filter: none; } .page-control { width: 36px; height: 36px; } }
+@media (pointer: coarse) { .page-controls { top: 6px; padding: 0; gap: 0; } .page-control { width: 44px; height: 44px; } }
+.a11y-menu { position: fixed; inset: 58px 14px auto auto; margin: 0; width: 232px; padding: 6px; border: 1px solid var(--color-line-strong); border-radius: 14px; background: var(--color-surface); box-shadow: var(--edge), var(--elev-2); color: var(--color-ink); }
+.a11y-menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0 10px; border-radius: 9px; font-size: 14px; text-align: left; cursor: pointer; }
+.a11y-menu button:hover { background: color-mix(in oklab, var(--color-ink) 5%, transparent); }
+.a11y-knob { position: relative; flex-shrink: 0; width: 34px; height: 20px; border-radius: 999px; background: var(--color-line-strong); transition: background-color var(--dur-hover) var(--ease-out); }
+.a11y-knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px oklch(0% 0 0 / 0.3); transition: transform var(--dur-hover) var(--ease-out); }
+.a11y-menu [aria-checked="true"] .a11y-knob { background: var(--color-c-blue); }
+.a11y-menu [aria-checked="true"] .a11y-knob::after { transform: translateX(14px); }
+/* Larger text: the page itself grows, and reflows inside the same width. */
+:root[data-text="large"] main { zoom: 1.15; }
+/* A chosen ground opens from the button that chose it. */
+:root[data-theme-shift]::view-transition-old(root) { animation: none; }
+:root[data-theme-shift]::view-transition-new(root) { animation: theme-open 560ms var(--ease-out); }
+@keyframes theme-open {
+  from { clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%)); }
+  to { clip-path: circle(150vmax at var(--theme-x, 50%) var(--theme-y, 50%)); }
+}
 /* The person at the foot, like an account: avatar, first name, plan. */
 .side-foot {
   position: sticky;
@@ -761,7 +801,7 @@
   padding: 1.5px;
   border-radius: 50%;
   overflow: hidden;
-  background: conic-gradient(from 0deg, var(--color-c-blue), var(--color-c-sky), #ffffff, var(--color-c-sky), var(--color-c-blue));
+  background: conic-gradient(from 0deg, var(--color-c-blue), var(--color-c-sky), light-dark(var(--color-c-deep), #ffffff), var(--color-c-sky), var(--color-c-blue));
 }
 .avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
@@ -780,9 +820,11 @@
   background: color-mix(in oklab, var(--color-paper) 86%, transparent);
   backdrop-filter: blur(14px) saturate(1.3);
 }
+/* Room at the right end for the two corner controls, so a long section name stops short of them. */
+.topline { padding-right: calc(var(--gutter) + 92px); }
 .topline-section { overflow: hidden; font-size: 14.5px; font-weight: 550; color: var(--color-ink); white-space: nowrap; text-overflow: ellipsis; }
 .topline-menu { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; margin-left: -8px; border-radius: 50%; color: var(--color-ink); cursor: pointer; transition: background-color var(--dur-hover) var(--ease-out); }
-.topline-menu:hover { background: #ffffff0f; }
+.topline-menu:hover { background: color-mix(in oklab, var(--color-ink) 6%, transparent); }
 
 /* Wide screens: the contents stand beside the page. Narrow: a drawer. */
 @media (max-width: 63.99rem) {
@@ -802,7 +844,7 @@
 
 /* The room above a section is its own padding, so a jump to it lands the
    number and heading near the top rather than a gap's height below it. */
-.doc-section { --section-gap: 104px; padding-top: var(--section-gap); scroll-margin-top: calc(16px - var(--section-gap)); }
+.doc-section { --section-gap: 128px; padding-top: var(--section-gap); scroll-margin-top: calc(16px - var(--section-gap)); }
 .section-head { margin-bottom: 28px; }
 .section-number {
   display: inline-flex;
@@ -816,21 +858,19 @@
 }
 .section-title {
   margin-top: 10px;
-  font-size: clamp(1.875rem, 3.6vw, 2.5rem);
+  font-size: clamp(2rem, 4.4vw, 3rem);
   font-weight: 720;
   letter-spacing: -0.04em;
   line-height: 1.08;
   color: var(--color-ink);
   outline: none;
 }
-.section-lead { margin-top: 14px; max-width: 64ch; font-size: 17px; line-height: 1.65; color: var(--color-muted); }
+.section-lead { margin-top: 16px; max-width: 62ch; font-size: 18px; line-height: 1.6; color: var(--color-muted); }
 .section-lead p + p { margin-top: 10px; }
 .section-lead a { color: var(--color-ink); }
 /* One column whose cards never grow past it: a long line scrolls inside its
    own box instead of widening the page. */
 .section-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.section-note { margin-top: 4px; font-size: 14px; line-height: 1.6; color: var(--color-muted); }
-
 /* Where a jump landed: the number and the heading light up, then settle. */
 @keyframes section-flash {
   0%, 30% { color: var(--color-c-ice); text-shadow: 0 0 28px color-mix(in oklab, var(--color-c-sky) 70%, transparent); }
@@ -862,11 +902,22 @@
   background: linear-gradient(90deg, var(--topic), transparent 70%);
   opacity: 0.75;
 }
+/* A band of figures needs no box: the numbers stand on the page itself. */
+.card-open { padding: 10px 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.card-open::before { display: none; }
+.card-open .metrics { padding-top: 26px; border-top: 1px solid var(--color-line); }
+/* The one tinted panel on the page: where the reader acts. */
+.card-feature { padding: 36px 32px; border-color: color-mix(in oklab, var(--color-c-sky) 34%, var(--color-line)); background: radial-gradient(120% 150% at 0% 0%, color-mix(in oklab, var(--color-c-blue) 26%, transparent), transparent 62%), color-mix(in oklab, var(--color-surface) 92%, transparent); }
+.card-feature::before { display: none; }
+/* A product screen, as shipped: the app's own view, whichever ground the page is on. */
+.shot { margin-top: 22px; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-panel); background: var(--color-surface-2); box-shadow: var(--elev-1); }
+.shot img { display: block; width: 100%; height: auto; }
 .card-head { margin-bottom: 16px; }
 .card-eyebrow { color: var(--color-accent-ink); }
 .card-title { margin-top: 4px; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
 .card-stat { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-top: 10px; }
-.card-stat-value { font-size: clamp(2rem, 3.4vw, 2.6rem); font-weight: 750; letter-spacing: -0.045em; line-height: 1; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+/* The figure reads at the title's size, never above it: the title is the card's heading. */
+.card-stat-value { font-size: 1.5rem; font-weight: 750; letter-spacing: -0.045em; line-height: 1; color: var(--color-ink); font-variant-numeric: tabular-nums; }
 .card-stat-label { font-size: 13px; color: var(--color-muted); max-width: 34ch; }
 .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 22px; }
 
@@ -951,6 +1002,14 @@
   :root[data-js]:not([data-motion="off"]) [data-reveal="meter"][data-armed]:not([data-in]) .meter-fill { transform: scaleX(0); }
 }
 
+/* The roles as a timeline: a rail down the left, a mark per role, the present one filled. */
+.timeline { position: relative; padding: 6px 0 6px 30px; list-style: none; font-size: 15px; line-height: 1.65; }
+.timeline::before { content: ""; position: absolute; left: 5px; top: 18px; bottom: 18px; width: 2px; border-radius: 2px; background: linear-gradient(var(--topic), var(--color-line-strong) 22%); }
+.timeline > li { position: relative; padding-block: 30px; }
+.timeline > li:first-child { padding-top: 6px; }
+.timeline > li + li { border-top: 1px solid var(--color-line); }
+.timeline > li::before { content: ""; position: absolute; left: -30px; top: 39px; width: 12px; height: 12px; border: 2px solid var(--color-line-strong); border-radius: 50%; background: var(--color-paper); }
+.timeline > li:first-child::before { top: 15px; border-color: var(--topic); background: var(--topic); box-shadow: 0 0 0 4px color-mix(in oklab, var(--topic) 22%, transparent); }
 .experience-entry { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 28px; }
 @media (max-width: 47.99rem) { .experience-entry { grid-template-columns: 1fr; gap: 14px; } }
 .role-details { margin-top: 18px; }
@@ -999,11 +1058,11 @@
 .recommendations-grid > .recommendation-card { padding: 20px; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: var(--color-paper); box-shadow: var(--well); }
 @media (min-width: 48rem) { .recommendations-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .recommendations-more > summary {
-  display: flex; width: fit-content; align-items: center; gap: 16px; min-height: 44px; padding: 10px 18px;
-  border: 1px solid var(--color-line-strong); border-radius: 100px; color: var(--color-ink); font-size: 14px; cursor: pointer; list-style: none;
+  display: flex; width: fit-content; align-items: center; gap: 16px; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--color-line-strong); border-radius: 100px; color: var(--color-ink); font-size: 14px; font-weight: 500; cursor: pointer; list-style: none;
   transition: border-color var(--dur-hover) var(--ease-out);
 }
-.recommendations-more > summary:hover { border-color: var(--topic); }
+.recommendations-more > summary:hover { border-color: var(--color-ink); }
 .recommendations-more > summary::-webkit-details-marker { display: none; }
 .recommendations-hide, .recommendations-more[open] .recommendations-show { display: none; }
 .recommendations-more[open] .recommendations-hide { display: inline; }
@@ -1076,7 +1135,7 @@
   padding: 1px 6px;
   border: 1px solid var(--color-line);
   border-radius: 6px;
-  background: #ffffff0a;
+  background: color-mix(in oklab, var(--color-ink) 4%, transparent);
   font-family: var(--font-mono);
   font-size: 0.86em;
   color: var(--color-ink);
@@ -1093,7 +1152,7 @@
   border: 1px solid var(--color-line);
   border-radius: 100px;
   white-space: nowrap;
-  background: #ffffff05;
+  background: color-mix(in oklab, var(--color-ink) 2%, transparent);
   font-size: 14px;
   color: var(--color-ink);
 }
@@ -1234,7 +1293,7 @@
   cursor: pointer;
   transition: color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-.composer-plus:hover { color: var(--color-ink); background: #ffffff0d; }
+.composer-plus:hover { color: var(--color-ink); background: color-mix(in oklab, var(--color-ink) 5%, transparent); }
 .composer-plus:active { transform: scale(0.94); }
 /* Open, the plus stays a plus: lit, not turned into a cross. */
 .composer-plus[aria-expanded="true"] { color: var(--color-accent-ink); background: color-mix(in oklab, var(--color-c-sky) 14%, transparent); }
@@ -1257,11 +1316,6 @@
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--topic) 16%, transparent);
 }
 .chip { transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out), transform var(--dur-press) var(--ease-out); }
-/* On a touch screen both buttons are full 44px targets. */
-@media (pointer: coarse) {
-  .composer-plus, .composer-send { width: 44px; height: 44px; }
-}
-
 /* The send button: a return arrow in a small rounded square. */
 .composer-send {
   display: grid;
@@ -1274,8 +1328,27 @@
   cursor: pointer;
   transition: background-color var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out), transform var(--dur-press) var(--ease-out);
 }
-.composer-send:hover { color: var(--color-ink); background: #ffffff0d; }
+.composer-send:hover { color: var(--color-ink); background: color-mix(in oklab, var(--color-ink) 5%, transparent); }
 .composer-send:active { transform: scale(0.94); }
+/* On a touch screen every control is a full 44px target. This sits after the
+   rules it overrides: placed before the send button's own size, it lost to it.
+   The buttons, the foot's links and a tablet's chips grow. */
+@media (pointer: coarse) {
+  .composer-plus, .composer-send { width: 44px; height: 44px; }
+  .topline-menu { width: 44px; height: 44px; margin-left: -10px; }
+  .home-footer a { min-height: 44px; }
+  .composer .chip { min-height: 44px; }
+}
+/* A phone's single row keeps its 32px chips, so the bar is no taller: the
+   reach is unseen, taken from the row's own padding. Each item folds with
+   `overflow: hidden`, which would clip a margin drawn outside it, so the item
+   itself is padded out and pulled back by a matching negative margin. */
+@media (pointer: coarse) and (max-width: 47.99rem) {
+  .composer .chip { min-height: 32px; position: relative; }
+  /* One more than the item's padding each way: insets start inside the chip's 1px border. */
+  .composer .chip::after { content: ""; position: absolute; inset: -5px 0 -9px; }
+  .composer-topics > .chips > li { padding-block: 4px 8px; margin-block: -4px -8px; }
+}
 
 /* The line under the box: the mode, then the model, its effort and the
    context ring at the end. */
@@ -1350,13 +1423,15 @@
   color: var(--color-muted);
   cursor: pointer;
 }
-.ask-close:hover { color: var(--color-ink); background: #ffffff0f; }
+.ask-close:hover { color: var(--color-ink); background: color-mix(in oklab, var(--color-ink) 6%, transparent); }
 
 @media (max-width: 47.99rem) {
-  .composer { padding-top: 14px; }
-  .composer-panel { padding: 6px; border-radius: 20px; }
+  /* A phone's bar is kept low: it is on every screen of a long page. */
+  .composer { padding: 10px var(--gutter) max(8px, env(safe-area-inset-bottom)); }
+  .composer-panel { padding: 5px; border-radius: 20px; }
+  .composer-topics { padding-block: 2px 6px; margin-bottom: 2px; }
   .composer input { font-size: 16px; }
-  .composer-status { margin-top: 4px; padding: 0 17px; font-size: 12.5px; }
+  .composer-status { margin-top: 2px; padding: 0 17px; font-size: 12.5px; }
   /* A phone on its side leaves little height: the bar keeps to the field. */
   @media (max-height: 480px) {
     .composer { padding-top: 8px; }
@@ -1420,11 +1495,11 @@
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-/* --- The employers: five white marks on one line ---------------------------------- */
+/* --- The employers: four white marks on one line ---------------------------------- */
 
 /* The marks are white versions of each logo (see src/content/hero.ts), so
    they need no filter: they sit at one weight, spread across the column, and
-   brighten under the pointer. A phone wraps them three and two, centred. */
+   brighten under the pointer. A phone wraps them two and two, centred. */
 .employers {
   display: flex;
   flex-wrap: wrap;
@@ -1436,6 +1511,10 @@
 .employers li { display: flex; align-items: center; justify-content: center; min-height: 56px; }
 .employers img { max-width: 100%; opacity: 0.8; transition: opacity var(--dur-hover) var(--ease-out); }
 .employers li:hover img { opacity: 1; }
+/* The wordmarks are white files: on the light ground they turn to ink. */
+.employers img[src*="-on-dark"] { filter: invert(var(--light)); }
+/* The emblem is white as drawn: on the light ground a hairline of navy keeps its outline. */
+.employers img[src*="iaf-emblem"] { filter: drop-shadow(0 0 calc(0.75px * var(--light)) oklch(38% 0.09 262)) drop-shadow(0 0 calc(0.75px * var(--light)) oklch(38% 0.09 262)); }
 @media (max-width: 47.99rem) {
   .employers { justify-content: center; gap: 22px 36px; }
   .employers li { min-height: 48px; }
@@ -1449,8 +1528,8 @@
 .composer-effort {
   font-weight: 650;
   letter-spacing: 0.01em;
-  color: #e879f9;
-  background-image: linear-gradient(100deg, #f472b6 0%, #c084fc 30%, #818cf8 50%, #c084fc 70%, #f472b6 100%);
+  color: light-dark(#a21caf, #e879f9);
+  background-image: linear-gradient(100deg, light-dark(#be185d, #f472b6) 0%, light-dark(#7e22ce, #c084fc) 30%, light-dark(#4338ca, #818cf8) 50%, light-dark(#7e22ce, #c084fc) 70%, light-dark(#be185d, #f472b6) 100%);
   background-size: 220% 100%;
   -webkit-background-clip: text;
   background-clip: text;

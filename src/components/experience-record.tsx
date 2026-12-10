@@ -4,7 +4,7 @@ export function ExperienceRecord({ role }: { role: Role }) {
   return (
     <article className="experience-entry">
       <div className="experience-identity">
-        <h3 className="t-title text-ink">{role.company}</h3>
+        <h3 className="card-title text-ink">{role.company}</h3>
         <p className="mt-2 t-small text-ink">{role.role}</p>
         <p className="data mt-2 text-muted">{role.period}</p>
       </div>

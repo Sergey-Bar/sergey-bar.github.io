@@ -11,8 +11,9 @@ export const site = {
   role: "QA Tech Lead & AI Automation Engineer",
   domain: "https://sergey-bar.github.io",
   title: "Sergey Bar · QA Tech Lead & AI Automation Engineer",
+  // Under 160 characters, so a search result shows all of it.
   description:
-    "QA Tech Lead & AI Automation Engineer with 5+ years in software QA across defence platforms, semiconductor metrology and enterprise security. Test strategy from zero, Playwright and Python automation as release gates, and open-source tools that publish their own limits.",
+    "QA Tech Lead & AI Automation Engineer. 5+ years across defence, semiconductor and enterprise security: test strategy from zero, Playwright and Python gates.",
   locale: "en_US",
   location: "Israel",
 } as const;

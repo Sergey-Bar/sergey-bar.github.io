@@ -1,6 +1,8 @@
 import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 import { MailIcon } from "@/home/icons";
 import { employers, hero, images } from "@/content/hero";
+import { proofRow } from "@/content/metrics";
+import { recommendations } from "@/content/recommendations";
 import { contact, site } from "@/content/site";
 
 /**
@@ -10,6 +12,11 @@ import { contact, site } from "@/content/site";
  * is the real content.
  */
 export function Hero() {
+  // The one recommendation set large: a sentence from a direct manager, as written.
+  const voice = recommendations.find((r) => r.pull);
+  if (voice?.pull && !voice.quote.includes(voice.pull)) {
+    throw new Error("hero: the pulled sentence is not in the recommendation it is quoted from");
+  }
   return (
     <header className="hero">
       <div className="hero-grid">
@@ -19,22 +26,33 @@ export function Hero() {
           </h1>
           <p className="hero-role">{site.role}</p>
           <p className="hero-pitch">{hero.positioning}</p>
+          {/* The pitch, backed at once: three outcomes read from the record. */}
+          <ul className="hero-proof" aria-label="Outcomes">
+            {proofRow
+              .filter((metric) => metric.hero)
+              .map((metric) => (
+                <li key={metric.label}>
+                  <strong>{metric.value}</strong>
+                  <span>{metric.hero}</span>
+                </li>
+              ))}
+          </ul>
           {/* Three plain ways to reach the person, nothing louder than the name. */}
           <ul className="hero-links" aria-label="Contact">
             <li>
-              <a href={contact.linkedin} className="hero-link">
+              <a href={contact.linkedin} className="action action-secondary">
                 <LinkedInIcon size={16} />
                 LinkedIn
               </a>
             </li>
             <li>
-              <a href={`mailto:${contact.email}`} className="hero-link">
+              <a href={`mailto:${contact.email}`} className="action action-secondary">
                 <MailIcon size={16} />
                 Email
               </a>
             </li>
             <li>
-              <a href={contact.github} className="hero-link">
+              <a href={contact.github} className="action action-secondary">
                 <GitHubIcon size={16} />
                 GitHub
               </a>
@@ -75,6 +93,21 @@ export function Hero() {
           ))}
         </ul>
       </div>
+
+      {voice?.pull ? (
+        <figure className="hero-quote">
+          <blockquote>
+            <p>&ldquo;{voice.pull}&rdquo;</p>
+          </blockquote>
+          <figcaption>
+            <strong>{voice.name}</strong>
+            <span>{voice.relationship}</span>
+            <a href="#recommendations" className="link-underline">
+              Read all {recommendations.length} recommendations
+            </a>
+          </figcaption>
+        </figure>
+      ) : null}
     </header>
   );
 }

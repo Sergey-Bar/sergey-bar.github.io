@@ -9,11 +9,11 @@ import { expect, test, type Page } from "@playwright/test";
 
 const SECTIONS = [
   ["about", "About me"],
-  ["experience", "Experience"],
-  ["toolbox", "Toolbox"],
-  ["recommendations", "Recommendations"],
-  ["projects", "Projects"],
   ["cases", "Case studies"],
+  ["projects", "Projects"],
+  ["experience", "Experience"],
+  ["recommendations", "Recommendations"],
+  ["toolbox", "Toolbox"],
   ["contact", "Contact"],
   ["fun", "Something fun"],
 ] as const;
@@ -60,6 +60,11 @@ test.describe("the first screen", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Sergey Bar" })).toBeInViewport();
     await expect(page.locator(".hero-role")).toHaveText("QA Tech Lead & AI Automation Engineer");
     await expect(page.getByRole("img", { name: "Sergey Bar" })).toBeInViewport();
+    // The pitch is backed on the first screen: three outcomes, each a figure and what it counts.
+    const proof = page.locator(".hero-proof li");
+    await expect(proof).toHaveCount(3);
+    await expect(proof.first()).toHaveText(/^4\s*major releases shipped with zero critical production defects$/);
+    for (let i = 0; i < 3; i++) await expect(proof.nth(i)).toBeInViewport();
     // Three minimal links to reach the person, in view on the first screen, and no CV button.
     const links = page.locator(".hero-links a");
     await expect(links).toHaveText(["LinkedIn", "Email", "GitHub"]);
@@ -303,11 +308,12 @@ test.describe("the ask bar", () => {
     await expect(items).toHaveCount(SECTIONS.length);
     // At the top nothing has been passed.
     for (let i = 0; i < SECTIONS.length; i++) await expect(items.nth(i)).toBeVisible();
-    await page.evaluate(() => {
+    // The third section, whichever it is: the row follows the page's order, not a name.
+    await page.evaluate((id) => {
       document.documentElement.style.scrollBehavior = "auto";
-      document.getElementById("toolbox")!.scrollIntoView();
-    });
-    // About and Experience are behind the reader: folded away and out of the tab order.
+      document.getElementById(id)!.scrollIntoView();
+    }, SECTIONS[2][0]);
+    // The first two sections are behind the reader: folded away and out of the tab order.
     await expect(items.nth(0)).toBeHidden();
     await expect(items.nth(1)).toBeHidden();
     // The section in view leads the row, and what is ahead follows.
@@ -652,8 +658,10 @@ test.describe("readability", () => {
    * sits on (3:1 for large text). Backgrounds are composed up the tree from
    * the page's own ground, the way they are painted.
    */
-  test("every text is large enough and has the contrast to read", async ({ page }) => {
+  for (const scheme of ["dark", "light"] as const) test(`every text is large enough and has the contrast to read, on the ${scheme} ground`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
+    // Light is the page's own ground; the dark one is a stored choice.
+    if (scheme === "dark") await page.addInitScript(() => localStorage.setItem("theme", "dark"));
     await page.goto("/");
     await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
     const problems = await page.evaluate(() => {
@@ -682,6 +690,21 @@ test.describe("readability", () => {
         }
         return layers.reverse().reduce((base, c) => base.map((v, i) => (i < 3 ? v * (1 - c[3]) + c[i] * c[3] : 1)), ground);
       };
+      // A gradient fill is a ground too, and its lightest stop has to hold the
+      // text as well as its darkest. Sheens and glows (translucent stops) are not grounds.
+      const stops = (el: Element) => {
+        for (let n: Element | null = el; n; n = n.parentElement) {
+          const cs = getComputedStyle(n);
+          if (cs.backgroundImage.includes("gradient(")) {
+            const found = (cs.backgroundImage.match(/(?:oklch|oklab|rgba?|color)\([^()]*\)|#[0-9a-f]{3,8}\b/gi) ?? [])
+              .map(rgba)
+              .filter((c) => c[3] >= 0.99);
+            if (found.length) return found;
+          }
+          if (rgba(cs.backgroundColor)[3] >= 0.99) break;
+        }
+        return [];
+      };
       const out: string[] = [];
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let t = walker.nextNode(); t; t = walker.nextNode()) {
@@ -695,16 +718,97 @@ test.describe("readability", () => {
         if (size < 12) out.push(`${label} is ${size}px`);
         const fill = cs.webkitTextFillColor ? rgba(cs.webkitTextFillColor) : null;
         if (fill && fill[3] === 0) continue; // gradient text, drawn by its background
-        const bg = behind(el);
         const c = rgba(cs.color);
-        const fg = c.map((v, i) => (i < 3 ? v * c[3] + bg[i] * (1 - c[3]) : 1));
-        const ratio = (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05);
         const large = size >= 24 || (size >= 18.66 && parseInt(cs.fontWeight) >= 700);
-        if (ratio < (large ? 3 : 4.5)) out.push(`${label} is ${ratio.toFixed(2)}:1`);
+        const fills = stops(el);
+        for (const bg of fills.length ? fills : [behind(el)]) {
+          const fg = c.map((v, i) => (i < 3 ? v * c[3] + bg[i] * (1 - c[3]) : 1));
+          const ratio = (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05);
+          if (ratio < (large ? 3 : 4.5)) out.push(`${label} is ${ratio.toFixed(2)}:1`);
+        }
       }
       return [...new Set(out)];
     });
     expect(problems).toEqual([]);
+  });
+});
+
+test.describe("the ground", () => {
+  const paper = (page: import("@playwright/test").Page) =>
+    page.evaluate(() => {
+      const g = document.createElement("canvas").getContext("2d")!;
+      g.fillStyle = getComputedStyle(document.querySelector(".page-bg")!).backgroundColor;
+      g.fillRect(0, 0, 1, 1);
+      return g.getImageData(0, 0, 1, 1).data[0] > 128 ? "light" : "dark";
+    });
+
+  test("is light whatever the device says, until the reader picks dark or auto, and the pick survives a reload", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    await page.goto("/");
+    expect(await paper(page)).toBe("light");
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+
+    // One small button in the top corner: light, then dark, then the device's ground.
+    const theme = page.getByRole("button", { name: /^Theme:/ });
+    await expect(theme).toHaveAccessibleName("Theme: Light");
+    const box = (await theme.boundingBox())!;
+    expect(box.y).toBeLessThan(20);
+    expect(box.x + box.width).toBeGreaterThan(page.viewportSize()!.width - 100);
+    await theme.click();
+    await expect(theme).toHaveAccessibleName("Theme: Dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(await paper(page)).toBe("dark");
+
+    await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+    await page.reload();
+    await expect(theme).toHaveAccessibleName("Theme: Dark");
+    expect(await paper(page)).toBe("dark");
+
+    // Auto hands the choice back to the device.
+    await theme.click();
+    await expect(theme).toHaveAccessibleName("Theme: Auto");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "auto");
+    expect(await paper(page)).toBe("light");
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+    expect(await paper(page)).toBe("dark");
+
+    await theme.click();
+    await expect(theme).toHaveAccessibleName("Theme: Light");
+    await expect(page.locator("html")).not.toHaveAttribute("data-theme");
+    expect(await paper(page)).toBe("light");
+  });
+
+  test("the accessibility button opens three reading aids, each kept across a reload", async ({ page }) => {
+    await page.goto("/");
+    const aids = page.getByRole("group", { name: "Accessibility" });
+    await expect(aids).toBeHidden();
+    await page.getByRole("button", { name: "Accessibility" }).click();
+    await expect(aids.getByRole("switch")).toHaveText(["Larger text", "Higher contrast", "Reduce motion"]);
+
+    const width = () => page.locator("main h1").evaluate((h) => h.getBoundingClientRect().height);
+    const before = await width();
+    await aids.getByRole("switch", { name: "Larger text" }).click();
+    expect(await width()).toBeGreaterThan(before * 1.1);
+    await aids.getByRole("switch", { name: "Higher contrast" }).click();
+    await aids.getByRole("switch", { name: "Reduce motion" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-text", "large");
+    await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "off");
+    await page.getByRole("button", { name: "Accessibility" }).click();
+    for (const name of ["Larger text", "Higher contrast", "Reduce motion"]) {
+      await expect(aids.getByRole("switch", { name })).toHaveAttribute("aria-checked", "true");
+      await aids.getByRole("switch", { name }).click();
+    }
+    await expect(page.locator("html")).not.toHaveAttribute("data-text");
+    await expect(page.locator("html")).toHaveAttribute("data-motion", "on");
+    // Esc puts the menu away.
+    await page.keyboard.press("Escape");
+    await expect(aids).toBeHidden();
   });
 });
 

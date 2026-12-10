@@ -1,4 +1,4 @@
-import { Card, More, Note, Section } from "@/home/blocks";
+import { Card, More, Section } from "@/home/blocks";
 import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 import { CountUp } from "@/components/count-up";
 import { ExperienceRecord } from "@/components/experience-record";
@@ -74,8 +74,8 @@ function AboutSection() {
           </Row>
         </dl>
       </Card>
-      <Card eyebrow="the record in numbers" title="Five figures from the record">
-        <dl className="metrics" data-reveal-stagger>
+      <Card variant="open" eyebrow="the record in numbers" title="Five figures from the record">
+        <dl className="metrics">
           {proofRow.map((metric) => (
             <div key={metric.label} className="metric">
               <dt className="sr-only">{metric.label}</dt>
@@ -100,8 +100,8 @@ function ProjectsSection() {
       id="projects"
       lead={
         <p>
-          Two open-source products I built and maintain. Both are on GitHub, and both state their
-          own limits. A tool that rounds itself up is not worth reading.
+          Three open-source products I built and maintain. All three are on GitHub, and each
+          states its own limits. A tool that rounds itself up is not worth reading.
         </p>
       }
     >
@@ -110,18 +110,22 @@ function ProjectsSection() {
           key={project.slug}
           eyebrow={project.kind}
           title={project.name}
-          stat={
-            project.slug === "mjolnir"
-              ? { value: `${mjolnir.rules.total} rules`, label: `${mjolnir.rules.measured} of them carry a measured false-positive rate` }
-              : { value: "3 → 1", label: "test reporters (Playwright, JUnit, legacy) into one result model" }
-          }
+          stat={project.stat}
         >
           {project.slug === "mjolnir" ? (
             <div className="mb-4">
               <StatusChip tone="success" label={`v${mjolnir.package.version} published`} />
             </div>
           ) : null}
-          <p className="t-title text-ink">{project.tagline}</p>
+          <p className="t-body font-medium text-ink">{project.tagline}</p>
+          {/* The proof is on the card, not behind a click: a real scan, a real screen. */}
+          {project.slug === "mjolnir" ? <MjolnirConsole /> : null}
+          {project.shot ? (
+            <figure className="shot">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+              <img src={project.shot.src} alt={project.shot.alt} width={1440} height={project.shot.height} loading="lazy" decoding="async" />
+            </figure>
+          ) : null}
           <More label="How it works, and the numbers">
             <p className="t-body text-muted">{project.about}</p>
             <dl className="facts">
@@ -132,15 +136,13 @@ function ProjectsSection() {
                 </div>
               ))}
             </dl>
-            {project.slug === "mjolnir" ? (
-              <MjolnirConsole />
-            ) : (
+            {project.slug !== "lupin" ? null : (
               <figure className="evidence-panel mt-8">
                 <figcaption className="t-title">How evidence moves through Lupin</figcaption>
                 <ol className="evidence-flow">
                   <li>
                     <strong>Test producers</strong>
-                    <span>Playwright · JUnit · k6 · ZAP</span>
+                    <span>Playwright · JUnit · Allure · k6 · ZAP</span>
                   </li>
                   <li>
                     <strong>Shared result model</strong>
@@ -152,7 +154,8 @@ function ProjectsSection() {
                   </li>
                 </ol>
                 <p className="mt-5 t-small text-muted">
-                  Architecture overview. Capability limits are listed above and in the repository.
+                  Architecture overview. What is not built yet is listed in the repository&apos;s
+                  capability register.
                 </p>
               </figure>
             )}
@@ -162,6 +165,11 @@ function ProjectsSection() {
               <GitHubIcon size={15} />
               Open on GitHub
             </a>
+            {project.demo ? (
+              <a href={project.demo} className="action action-secondary">
+                Try the demo
+              </a>
+            ) : null}
             <span className="data text-muted">{project.repoLabel}</span>
           </div>
         </Card>
@@ -176,8 +184,9 @@ function CasesSection() {
       id="cases"
       lead={
         <p>
-          Two pieces of work, each told the same way: the problem, what I did, the evidence
-          behind it, and the outcome. Every figure is read from the record, not retyped.
+          Two cases from opposite ends of the job. In one I was the sole quality owner on a
+          platform that had no QA infrastructure. In the other I led four QA engineers on a $30M
+          video platform with thousands of installations.
         </p>
       }
     >
@@ -236,14 +245,6 @@ function CasesSection() {
           </More>
         </Card>
       ))}
-      <Note>
-        This site is tested the same way: a Playwright suite runs every section, the ask bar and
-        an accessibility audit on each deploy, and publishes{" "}
-        <a href="/qa/report/" className="link-underline">
-          the latest report
-        </a>
-        .
-      </Note>
     </Section>
   );
 }
@@ -254,16 +255,21 @@ function ExperienceSection() {
       id="experience"
       lead={
         <p>
-          Five roles, most recent first: role, period, scope and outcomes. The full record, with
-          references on request, is on LinkedIn.
+          I started in 2021 as the first QA hire on a training platform with 1M+ users. Since
+          then I have led four QA engineers on an enterprise video platform, and I am now the
+          sole quality owner on a defence platform. References are available on request, and the
+          full record is on LinkedIn.
         </p>
       }
     >
-      {roles.map((role) => (
-        <Card key={`${role.company}-${role.period}`}>
-          <ExperienceRecord role={role} />
-        </Card>
-      ))}
+      {/* A sequence, so it is drawn as one: a rail, a mark per role, the present one filled. */}
+      <ol className="timeline">
+        {roles.map((role) => (
+          <li key={`${role.company}-${role.period}`}>
+            <ExperienceRecord role={role} />
+          </li>
+        ))}
+      </ol>
       <Card title="Education and languages">
         <div className="grid gap-8 sm:grid-cols-2">
           <div>
@@ -344,8 +350,9 @@ function ToolboxSection() {
       id="toolbox"
       lead={
         <p>
-          Grouped by the job they do. Everything here is something I have actually used. Search
-          covers all {toolbox.length} groups.
+          Every tool here is one I have used on real work, grouped by the job it does: Playwright
+          and Python for release gates, dotMemory and dotTrace for a memory leak, Wireshark for
+          the network. Search covers all {toolbox.length} groups.
         </p>
       }
     >
@@ -373,17 +380,15 @@ function ContactSection() {
       id="contact"
       lead={
         <p>
-          LinkedIn is the route, and the work lives on GitHub. There is no contact form. My CV is
-          sent on request: write to{" "}
+          LinkedIn is the best way to reach me. For my CV, write to{" "}
           <a href={`mailto:${contact.email}?subject=CV%20request`} className="link-underline">
             {contact.email}
           </a>{" "}
-          or message me on LinkedIn, and it comes back as a file rather than sitting here for
-          anyone to lift.
+          or message me there, and I will send it as a file. The work itself is on GitHub.
         </p>
       }
     >
-      <Card eyebrow="open to">
+      <Card variant="feature" eyebrow="open to">
         <ul className="flex flex-wrap gap-1.5" aria-label="Open to">
           {availability.roles.map((role) => (
             <li key={role}>
@@ -456,11 +461,11 @@ export function Sections() {
   return (
     <>
       <AboutSection />
-      <ExperienceSection />
-      <ToolboxSection />
-      <RecommendationsSection />
-      <ProjectsSection />
       <CasesSection />
+      <ProjectsSection />
+      <ExperienceSection />
+      <RecommendationsSection />
+      <ToolboxSection />
       <ContactSection />
       <FunSection />
     </>

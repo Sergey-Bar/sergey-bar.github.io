@@ -97,6 +97,30 @@ export const topics: readonly Topic[] = [
     hashes: ["profile", "about"],
   },
   {
+    id: "cases",
+    label: "Case studies",
+    prompt: "Walk me through your work",
+    description: "Case studies: the problem, the approach, the evidence and the outcome",
+    keywords: [
+      "case stud", "case-stud", "walk me", "deep dive", "example", "story", "how did you",
+      "memory leak", "from zero", "evidence", "proof", "outcome", "impact",
+      "problem you solved", "hardest", "proud",
+    ],
+    hashes: ["cases", "case-studies", "work"],
+  },
+  {
+    id: "projects",
+    label: "Projects",
+    prompt: "Show me your projects",
+    description: "Projects: Mjolnir, Lupin and Penny, all open source",
+    keywords: [
+      "project", "mjolnir", "lupin", "automate", "penny", "open source", "open-source", "repo",
+      "github", "your work", "my work", "see work", "portfolio", "built", "build",
+      "scanner", "green build", "npm", "product", "show me", "what have you made", "side project",
+    ],
+    hashes: ["projects"],
+  },
+  {
     id: "experience",
     label: "Experience",
     prompt: "Where have you worked?",
@@ -111,6 +135,17 @@ export const topics: readonly Topic[] = [
     hashes: ["experience"],
   },
   {
+    id: "recommendations",
+    label: "Recommendations",
+    prompt: "What do people say about you?",
+    description: "Recommendations from managers and colleagues on LinkedIn",
+    keywords: [
+      "recommend", "review", "people say", "reference", "testimonial", "feedback",
+      "colleague", "manager", "endorse", "opinion", "say about",
+    ],
+    hashes: ["recommendations"],
+  },
+  {
     id: "toolbox",
     label: "Toolbox",
     prompt: "What's in your toolbox?",
@@ -123,41 +158,6 @@ export const topics: readonly Topic[] = [
     ],
     terms: toolTerms(),
     hashes: ["toolbox"],
-  },
-  {
-    id: "recommendations",
-    label: "Recommendations",
-    prompt: "What do people say about you?",
-    description: "Recommendations from managers and colleagues on LinkedIn",
-    keywords: [
-      "recommend", "review", "people say", "reference", "testimonial", "feedback",
-      "colleague", "manager", "endorse", "opinion", "say about",
-    ],
-    hashes: ["recommendations"],
-  },
-  {
-    id: "projects",
-    label: "Projects",
-    prompt: "Show me your projects",
-    description: "Projects: Mjolnir and Lupin, both open source",
-    keywords: [
-      "project", "mjolnir", "lupin", "automate", "open source", "open-source", "repo",
-      "github", "your work", "my work", "see work", "portfolio", "built", "build",
-      "scanner", "green build", "npm", "product", "show me", "what have you made", "side project",
-    ],
-    hashes: ["projects"],
-  },
-  {
-    id: "cases",
-    label: "Case studies",
-    prompt: "Walk me through your work",
-    description: "Case studies: the problem, the approach, the evidence and the outcome",
-    keywords: [
-      "case stud", "case-stud", "walk me", "deep dive", "example", "story", "how did you",
-      "memory leak", "from zero", "evidence", "proof", "outcome", "impact",
-      "problem you solved", "hardest", "proud",
-    ],
-    hashes: ["cases", "case-studies", "work"],
   },
   {
     id: "contact",

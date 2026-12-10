@@ -11,6 +11,8 @@ export type Metric = {
   label: string;
   /** One clause. The reader should be able to check it. */
   detail: string;
+  /** The one-line form under the pitch. Only the outcomes the hero leads with carry it. */
+  hero?: string;
   source: Source;
 };
 
@@ -27,6 +29,7 @@ export const proofRow: readonly Metric[] = [
     label: "major releases",
     detail:
       "Delivered on United VMS at Teledyne FLIR with zero critical production defects.",
+    hero: "major releases shipped with zero critical production defects",
     source: "linkedin",
   },
   {
@@ -34,6 +37,7 @@ export const proofRow: readonly Metric[] = [
     label: "times first QA hire",
     detail:
       "First QA hire twice: at Enabley, and as sole quality owner of a security-critical defense platform.",
+    hero: "first QA hire: on a training platform and on a defence platform",
     source: "linkedin",
   },
   {
@@ -41,6 +45,7 @@ export const proofRow: readonly Metric[] = [
     label: "stability improvement",
     detail:
       "A critical memory leak root-caused with dotMemory and dotTrace on the FLIR platform.",
+    hero: "stability improvement from one root-caused memory leak",
     source: "linkedin",
   },
   {

@@ -15,6 +15,7 @@ import { MailIcon, TopicIcon } from "@/home/icons";
 import { routeInput, topicById, topicForHash, topics, type TopicId } from "@/home/topics";
 import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 import { CloseIcon, MenuIcon } from "@/components/icons";
+import { PageControls } from "@/components/page-controls";
 import { contact, site } from "@/content/site";
 
 /** Names short enough for a phone's row of chips; the full label stays the accessible name. */
@@ -177,9 +178,13 @@ export function HomeDirector({ hero, sections, footer }: { hero: ReactNode; sect
   /** One short line for assistive technology. */
   const [status, setStatus] = useState("");
 
-  /** Whether the sidebar stands beside the page, which decides the panel's default. */
+  /**
+   * Whether the topics row starts closed: beside the sidebar, which already lists every
+   * section, and on a short screen, where the row would cover the page. The stylesheet
+   * holds the same query.
+   */
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 64rem)");
+    const media = window.matchMedia("(min-width: 64rem), (max-height: 600px)");
     const update = () => setWide(media.matches);
     update();
     media.addEventListener("change", update);
@@ -508,6 +513,9 @@ export function HomeDirector({ hero, sections, footer }: { hero: ReactNode; sect
           </span>
         ) : null}
       </div>
+
+      {/* The top corner: the ground, and the reading aids. */}
+      <PageControls />
 
       {/* The contents. Beside the page on a wide screen; a drawer on a phone. */}
       <aside className="sidebar" id="sidebar" aria-label="Contents and profiles">

@@ -9,6 +9,8 @@ export type Recommendation = {
   relationship: string;
   quote: string;
   excerpt?: boolean;
+  /** One complete sentence of the quote, verbatim: the line the hero sets large. */
+  pull?: string;
 };
 
 export const recommendations: readonly Recommendation[] = [
@@ -17,6 +19,7 @@ export const recommendations: readonly Recommendation[] = [
     role: "ALM & DevOps Consultant | Automation & Systems Integration at Self Employed",
     date: "September 7, 2024",
     relationship: "Managed Sergey directly",
+    pull: "Throughout the years since I hired Sergey, he has developed the ability to prioritize what truly matters while letting minor issues take a back seat.",
     quote: "Since we're being closed, I am pleased to write this recommendation for Sergey, who has been an integral part of our QA team. He consistently demonstrates a strong work ethic and a genuine passion for ensuring product quality. Throughout the years since I hired Sergey, he has developed the ability to prioritize what truly matters while letting minor issues take a back seat.\nIn addition, Sergey takes ownership of his work. He proactively identifies areas for process improvements and suggests practical solutions. His commitment to continuous learning ensures that he stays up to date with industry trends and best practices.",
   },
   {

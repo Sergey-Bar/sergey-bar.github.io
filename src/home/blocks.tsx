@@ -55,8 +55,11 @@ export function Card({
   title,
   eyebrow,
   stat,
+  variant,
   children,
 }: {
+  /** "open" drops the box (a band of figures); "feature" is the one tinted panel. */
+  variant?: "open" | "feature";
   title?: string;
   eyebrow?: string;
   /** One figure the card leads with: the hierarchy is title, number, detail. */
@@ -64,7 +67,7 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <article className="card">
+    <article className={variant ? `card card-${variant}` : "card"}>
       {eyebrow || title ? (
         <header className="card-head">
           {eyebrow ? <p className="data card-eyebrow">{eyebrow}</p> : null}
@@ -80,11 +83,6 @@ export function Card({
       {children}
     </article>
   );
-}
-
-/** A closing line under a section's cards: where the long version lives. */
-export function Note({ children }: { children: ReactNode }) {
-  return <p className="section-note">{children}</p>;
 }
 
 /** The rest of a long card behind one line, so a section can be scanned first. */

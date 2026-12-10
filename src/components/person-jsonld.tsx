@@ -1,3 +1,5 @@
+import { images } from "@/content/hero";
+import { profile } from "@/content/profile";
 import { contact, site } from "@/content/site";
 
 /**
@@ -13,6 +15,8 @@ export function PersonJsonLd() {
     jobTitle: site.role,
     description: site.description,
     url: site.domain,
+    image: `${site.domain}${images.portrait}`,
+    knowsAbout: [...profile.topSkills, ...profile.sectors],
     address: {
       "@type": "PostalAddress",
       addressCountry: "IL",
