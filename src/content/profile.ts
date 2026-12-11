@@ -19,7 +19,7 @@ export const profile = {
   topSkills: ["Team Leadership", "Quality Assurance", "Test Automation"],
   /** The headline's instruments. */
   instruments: ["Embedded · HW/SW", "Python", "Playwright", "CI/CD"],
-  /** The one-line distinction both the CV and the profile lead with. */
+  /** The distinction About opens with, worded as the roles in `experience.ts` state it. */
   distinction:
-    "I was the first and only QA engineer on a product twice, and built the quality function from zero both times: strategy, gates, release criteria, documentation, automation.",
+    "I was the first QA hire on a product twice. At Enabley I wrote its first test plans and QA documentation. On a defence platform I am the sole quality owner, and built its quality lifecycle from zero: strategy, gates, release criteria, automation.",
 } as const;
