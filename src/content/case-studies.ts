@@ -55,8 +55,8 @@ export const caseStudies: readonly CaseStudy[] = [
       },
     ],
     outcome:
-      "A three-tier pyramid with full backend and frontend suites, a regression gate in the pipeline for every sprint release, and one quality point of contact for release readiness.",
-    stat: { value: "0 → 3", label: "tiers of tests, built from no QA infrastructure" },
+      "A test framework across five tiers, 1,200+ browser tests, CI canaries that prove the pipeline can fail, and one quality point of contact for release readiness.",
+    stat: { value: "0 → 5", label: "test tiers, built from no QA infrastructure" },
   },
   {
     slug: "memory-leak",

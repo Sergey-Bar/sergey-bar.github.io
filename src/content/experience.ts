@@ -26,12 +26,14 @@ export const roles: readonly Role[] = [
     role: "Senior QA Engineer · Outsourced civilian contractor",
     period: "2025–Present",
     scope:
-      "A full-stack data analysis platform in a security-critical environment, with zero pre-existing QA infrastructure.",
+      "A full-stack data analysis platform with mobile and web clients in a security-critical environment, with zero pre-existing QA infrastructure.",
     ownership: [
       "Sole quality owner, from requirements intake through to release sign-off",
       "Built the complete quality lifecycle from zero: test strategy, quality requirements, coverage planning, quality gates and release criteria",
-      "Designed the platform's three-tier test pyramid from scratch (unit, integration and end to end) with full backend and frontend suites",
-      "Wired Playwright UI automation and API tests in Python and TypeScript into the pipeline as the regression gate for every monthly sprint release",
+      "Built the test framework from zero in TypeScript and Python: unit, component, integration, contract and end-to-end tiers, with mocked and real-backend lanes wired into CI",
+      "Automated the mobile web client with Playwright on Chromium and WebKit: offline behaviour, failed saves, concurrent edits, accessibility and right-to-left UI",
+      "Built flaky-test triage tooling that groups failures by signature, and CI canaries that inject deliberate failures to prove the pipeline can go red",
+      "Wrote and merged the agent skills the team's Claude Code and Copilot agents use",
       "Designed the operational project-management system for cross-team visibility",
       "Covered the database beneath the platform as well as the application, alongside the data team",
     ],
@@ -39,6 +41,9 @@ export const roles: readonly Role[] = [
       "Blocked a release-critical calculation defect before rollout through AI-assisted code review and deep SQL validation, cross-referencing API responses against database records",
       "Reviewed requirements and architecture docs with developers and project leads before implementation, converting ambiguity into quality requirements and prioritised coverage",
       "Set the team's standards for test design, defect reporting and severity, and served as the single quality point of contact on release readiness and triage",
+      "1,200+ Playwright browser tests, an API contract suite covering 295 operations across both clients, and 1,554 role-based authorisation tests with identical results across three runs",
+      "Closed coverage gaps in one review cycle with 279 new unit and component tests",
+      "Merged product fixes alongside the tests, and fixed a P0 test-isolation bug that could rewrite a developer's working repository",
     ],
   },
   {

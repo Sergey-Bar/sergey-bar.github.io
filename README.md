@@ -1,6 +1,6 @@
 # sergey-bar.github.io
 
-Personal site for Sergey Bar, QA Tech Lead & AI Automation Engineer.
+Personal site for Sergey Bar, Senior QA Automation Engineer.
 Static export, GitHub Pages, no analytics, no CV file; the CV is sent on request by email or on LinkedIn.
 
 One page: `/`, the whole record as one document, plus the 404. LinkedIn is the
