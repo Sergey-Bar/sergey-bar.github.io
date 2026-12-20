@@ -5,11 +5,11 @@
 
 export const npmStats = {
   "package": "mjolnir-qa",
-  "downloadsLastMonth": 370,
-  "downloadsAllTime": 12123,
-  "windowStart": "2026-11-10",
-  "windowEnd": "2026-12-10",
-  "measuredAt": "2026-12-10T21:00:40.784Z",
+  "downloadsLastMonth": 1134,
+  "downloadsAllTime": 12943,
+  "windowStart": "2026-11-20",
+  "windowEnd": "2026-12-20",
+  "measuredAt": "2026-12-20T10:25:31.786Z",
   "stale": false
 } as const;
 
