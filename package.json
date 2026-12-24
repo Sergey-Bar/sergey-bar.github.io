@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "content:sync": "node scripts/generate-mjolnir.mjs",
     "content:check": "node scripts/generate-mjolnir.mjs --check",
-    "stats:sync": "node scripts/sync-npm-stats.mjs",
+    "logos": "node scripts/build-tool-logos.mjs",
+    "stats:sync": "node scripts/sync-npm-stats.mjs && node scripts/sync-github-stats.mjs",
     "budget": "node scripts/check-budget.mjs",
     "verify": "npm run content:check && npm run typecheck && npm run lint && npm run build && npm run budget && npm run test:e2e",
     "test:e2e": "playwright test",
@@ -34,9 +35,11 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "devicon": "^2.18.0",
     "eslint": "^9",
     "eslint-config-next": "15.5.27",
     "serve": "^14.2.6",
+    "simple-icons": "^16.41.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

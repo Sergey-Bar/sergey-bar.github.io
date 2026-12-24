@@ -1,3 +1,5 @@
+import { Fragment, type CSSProperties } from "react";
+
 import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 import { MailIcon } from "@/home/icons";
 import { employers, hero, images } from "@/content/hero";
@@ -25,7 +27,18 @@ export function Hero() {
             {site.name}
           </h1>
           <p className="hero-role">{site.role}</p>
-          <p className="hero-pitch">{hero.positioning}</p>
+          {/* A span a word, so the opening screen can bring the statement in word by
+              word. A screen reader gets the sentence whole, not eleven stops. */}
+          <p className="hero-pitch">
+            <span className="sr-only">{hero.positioning}</span>
+            <span aria-hidden="true">
+              {hero.positioning.split(" ").map((word, i) => (
+                <Fragment key={i}>
+                  <span style={{ "--i": i } as CSSProperties}>{word}</span>{" "}
+                </Fragment>
+              ))}
+            </span>
+          </p>
           {/* The pitch, backed at once: three outcomes read from the record. */}
           <ul className="hero-proof" aria-label="Outcomes">
             {proofRow

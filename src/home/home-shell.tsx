@@ -49,6 +49,14 @@ function HomeFooter() {
           </a>
         </li>
       </ul>
+      {/* The trade, shown on the page that claims it: what has to pass before this is published. */}
+      <p className="home-footer-checks">
+        Checked before every deploy: over 50 browser tests on a desktop and a phone, an accessibility
+        audit, and size and Lighthouse budgets.{" "}
+        <a href={contact.checks} className="link-underline">
+          See the runs
+        </a>
+      </p>
     </footer>
   );
 }

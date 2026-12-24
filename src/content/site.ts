@@ -29,12 +29,11 @@ export const contact = {
   email: "Sergeybaris@gmail.com",
   /** Where a barrier or a mistake on the site can be reported in the open. */
   questions: "https://github.com/Sergey-Bar/sergey-bar.github.io/issues/new",
+  /** The runs of the workflow that checks this site before it is published. */
+  checks: "https://github.com/Sergey-Bar/sergey-bar.github.io/actions/workflows/verify.yml",
 } as const;
 
 export const availability = {
-  /**
-   * Two lanes, stated plainly: the QA track and the management track the CV
-   * and the profile are both open to.
-   */
-  roles: ["QA Roles", "Product Management"],
+  /** One lane: a page that asks for two kinds of job reads as unsure of both. */
+  roles: ["QA Roles"],
 } as const;

@@ -25,7 +25,7 @@ export function ToolboxExplorer({ groups }: { groups: Group[] }) {
       <div id={`${inputId}-results`} className="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((group) => <div key={group.id}>{group.content}</div>)}
       </div>
-      {!term && <button className="toolbox-expand" type="button" aria-expanded={expanded} aria-controls={`${inputId}-results`} onClick={() => setExpanded(!expanded)}>{expanded ? "Show essential groups" : `Explore all ${groups.length} groups`}</button>}
+      {!term && groups.length > 6 && <button className="toolbox-expand" type="button" aria-expanded={expanded} aria-controls={`${inputId}-results`} onClick={() => setExpanded(!expanded)}>{expanded ? "Show essential groups" : `Explore all ${groups.length} groups`}</button>}
       {matches.length === 0 && (
         <div className="toolbox-empty">
           <p className="t-body text-ink">Nothing in the toolbox matches &ldquo;{query.trim()}&rdquo;.</p>

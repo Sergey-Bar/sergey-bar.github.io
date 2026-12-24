@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Once a day, so the figures the build reads from npm and GitHub stay current
+  # without a push.
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -118,10 +123,11 @@ jobs:
 
   deploy:
     name: pages
-    # Only a push may publish. Without this the job also runs on pull_request and
-    # would attempt to publish refs/pull/N/merge, held back only by remote Pages
-    # configuration that nothing in this repository states.
-    if: github.event_name == 'push'
+    # A pull request never publishes. Without this the job would attempt to
+    # publish refs/pull/N/merge, held back only by remote Pages configuration
+    # that nothing in this repository states. A push, the daily schedule and a
+    # manual run do publish.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     needs: [verify, lighthouse, e2e]
     concurrency:
@@ -143,6 +149,11 @@ jobs:
           cache: npm
 
       - run: npm ci
+      # GitHub rate-limits a shared runner's address. The token only raises the
+      # limit, and only this step sees it; the build then finds a fresh reading.
+      - run: node scripts/sync-github-stats.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm run build
 
       # This artifact comes from a build nothing else has inspected. Assert the

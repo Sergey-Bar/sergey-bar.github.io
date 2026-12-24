@@ -71,7 +71,7 @@ export const roles: readonly Role[] = [
     ],
     impact: [
       "4 major releases delivered with zero critical production defects",
-      "Root-caused a critical memory leak with dotMemory and dotTrace, improving stability and performance by 40%",
+      "Root-caused a critical memory leak with dotMemory and dotTrace to the switch between cameras in a tour; moving the default switch time from 5 seconds to 30 ended the crashes and improved stability and performance by 40%",
       "Cut issue-resolution time by 20% through optimised bug-reporting pipelines and cross-team triage",
       "Ran QA across 12+ concurrent product lines spanning embedded and web components",
       "Validated computer-vision and ML algorithms, from video analytics to motion detection, across distributed camera and sensor deployments",

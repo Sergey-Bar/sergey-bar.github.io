@@ -44,7 +44,7 @@ export const proofRow: readonly Metric[] = [
     value: "40%",
     label: "stability improvement",
     detail:
-      "A critical memory leak root-caused with dotMemory and dotTrace on the FLIR platform.",
+      "On the FLIR video client, a camera tour crashed the application within a day or two. After the default switch time moved from 5 seconds to 30, it stopped crashing.",
     hero: "stability improvement from one root-caused memory leak",
     source: "linkedin",
   },

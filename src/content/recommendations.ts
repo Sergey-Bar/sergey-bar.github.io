@@ -1,6 +1,10 @@
 /** Transcribed from the four LinkedIn screenshots supplied by Sergey.
  * Roles are the labels shown in those screenshots, not independently verified current titles.
  * For truncated recommendations, only complete visible sentences are included.
+ *
+ * The first three are the ones the page shows before the rest: a project
+ * manager who saw the move to technical lead, a senior developer, and the head
+ * of the engineering organisation. Each opens on what it says about the work.
  */
 export type Recommendation = {
   name: string;
@@ -15,19 +19,34 @@ export type Recommendation = {
 
 export const recommendations: readonly Recommendation[] = [
   {
-    name: "Noam Tal",
-    role: "ALM & DevOps Consultant | Automation & Systems Integration at Self Employed",
-    date: "September 7, 2024",
-    relationship: "Managed Sergey directly",
-    pull: "Throughout the years since I hired Sergey, he has developed the ability to prioritize what truly matters while letting minor issues take a back seat.",
-    quote: "Since we're being closed, I am pleased to write this recommendation for Sergey, who has been an integral part of our QA team. He consistently demonstrates a strong work ethic and a genuine passion for ensuring product quality. Throughout the years since I hired Sergey, he has developed the ability to prioritize what truly matters while letting minor issues take a back seat.\nIn addition, Sergey takes ownership of his work. He proactively identifies areas for process improvements and suggests practical solutions. His commitment to continuous learning ensures that he stays up to date with industry trends and best practices.",
-  },
-  {
     name: "Oded Levitte",
     role: "Senior Project Manager | AI & Video Analytics | QA-Grounded Delivery | Author, The Next Recognition | PMP · ISTQB · AWS",
     date: "August 29, 2024",
     relationship: "Worked on the same team",
     quote: "I've had the pleasure of working with Sergey in his capacity as QA engineer and later as QA Technical Lead. He is extremely professional, curious, and open minded. During our work together Sergey came up with several innovative ideas to be implemented in the VMS and the cameras. Sergey will be a valuable team member and leader anywhere.",
+  },
+  {
+    name: "Pavel Kagansky",
+    role: "Senior Software Engineer at Nayax",
+    date: "August 31, 2024",
+    relationship: "Worked on the same team",
+    quote: "I have worked with Sergey and I highly recommend him, he is one of the few great QA engineers I’ve known.\nHe has an ability to find various bugs in our products, both critical ones and the ones affecting quality of life of the product users.\nHe understands the product extremely well and knows how it can be used by our customers.",
+    excerpt: true,
+  },
+  {
+    name: "Yaron Bagrish",
+    role: "Head of Engineering | Leading Innovation & GenAI Initiatives | Transforming Technology",
+    date: "August 27, 2024",
+    relationship: "Worked on the same team",
+    quote: "I had the privilege of working with Sergey at FLIR and having him in my organization.\nSergey is a talented individual who blends knowledge and energy to successfully navigate challenges.\nHe is always eager to learn, listen, and adapt.\nI would be delighted to work with him again in the future.",
+  },
+  {
+    name: "Noam Tal",
+    role: "ALM & DevOps Consultant | Automation & Systems Integration at Self Employed",
+    date: "September 7, 2024",
+    relationship: "Managed Sergey directly",
+    pull: "He proactively identifies areas for process improvements and suggests practical solutions.",
+    quote: "Since we're being closed, I am pleased to write this recommendation for Sergey, who has been an integral part of our QA team. He consistently demonstrates a strong work ethic and a genuine passion for ensuring product quality. Throughout the years since I hired Sergey, he has developed the ability to prioritize what truly matters while letting minor issues take a back seat.\nIn addition, Sergey takes ownership of his work. He proactively identifies areas for process improvements and suggests practical solutions. His commitment to continuous learning ensures that he stays up to date with industry trends and best practices.",
   },
   {
     name: "Ayelet Yitzhak",
@@ -42,14 +61,6 @@ export const recommendations: readonly Recommendation[] = [
     date: "September 11, 2024",
     relationship: "Worked on the same team",
     quote: "Sergey arrived to our QA team at Flir almost 3 years ago.\nSome of its most prominent character traits-\nFirst, inspiring quickness (also helped him finding bugs - as sometimes the computer couldn't keep up :))\nAnd in addition - constantly thinks outside the box, offers lots of ideas and points for improvement.\nI wish you the best of luck!",
-  },
-  {
-    name: "Pavel Kagansky",
-    role: "Senior Software Engineer at Nayax",
-    date: "August 31, 2024",
-    relationship: "Worked on the same team",
-    quote: "I have worked with Sergey and I highly recommend him, he is one of the few great QA engineers I’ve known.\nHe has an ability to find various bugs in our products, both critical ones and the ones affecting quality of life of the product users.\nHe understands the product extremely well and knows how it can be used by our customers.",
-    excerpt: true,
   },
   {
     name: "Mayan Segev",
@@ -79,13 +90,6 @@ export const recommendations: readonly Recommendation[] = [
     date: "August 28, 2024",
     relationship: "Worked on the same team",
     quote: "Working with Sergey has been a pleasure. He is a quick learner and an efficient implementer. Sergey consistently maintains a positive attitude and brings a high level of enthusiasm to every project. His dedication and proactive approach make him an invaluable team member.",
-  },
-  {
-    name: "Yaron Bagrish",
-    role: "Head of Engineering | Leading Innovation & GenAI Initiatives | Transforming Technology",
-    date: "August 27, 2024",
-    relationship: "Worked on the same team",
-    quote: "I had the privilege of working with Sergey at FLIR and having him in my organization.\nSergey is a talented individual who blends knowledge and energy to successfully navigate challenges.\nHe is always eager to learn, listen, and adapt.\nI would be delighted to work with him again in the future.",
   },
   {
     name: "Shay Bar",
