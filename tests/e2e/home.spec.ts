@@ -58,7 +58,7 @@ test.describe("the first screen", () => {
   test("is the person, the role and the ways to reach them, with nothing to wait for", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1, name: "Sergey Bar" })).toBeInViewport();
-    await expect(page.locator(".hero-role")).toHaveText("Senior QA Automation Engineer");
+    await expect(page.locator(".hero-role")).toHaveText("QA Tech Lead & AI Automation Engineer");
     await expect(page.getByRole("img", { name: "Sergey Bar" })).toBeInViewport();
     // The pitch is backed on the first screen: three outcomes, each a figure and what it counts.
     const proof = page.locator(".hero-proof li");
@@ -110,8 +110,13 @@ test.describe("the opening screen", () => {
   test("shows once a session, hands over to the hero by itself, and is gone on the next load", async ({ context }) => {
     const page = await context.newPage();
     // The page's own timers wait for the test, so the handover happens when the test says.
+    // Installed alone the clock still runs, and on a busy machine the screen could lift before
+    // the checks below had looked at it: it is paused before the page loads.
     await page.clock.install();
-    await page.goto("/");
+    await page.clock.pauseAt(Date.now() + 1_000);
+    // The screen also lifts by a CSS delay the clock cannot hold (3.2s, for a page without
+    // JavaScript), so the checks start at the first byte and not after the whole page has loaded.
+    await page.goto("/", { waitUntil: "commit" });
     const boot = page.locator(".boot");
     await expect(boot).toBeVisible();
     await expect(boot.locator(".boot-title")).toHaveText("Sergey Bar");
@@ -119,11 +124,12 @@ test.describe("the opening screen", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Sergey Bar", includeHidden: true })).toBeAttached();
     await expect(page.locator(".hero-name")).toHaveCSS("visibility", "hidden");
     // The page's timer starts when it hydrates, which can be after any fixed jump of the clock, so
-    // the clock advances in steps until the handover has begun.
+    // the clock advances in steps until the handover has begun. The steps stay shorter than the
+    // handover itself (820ms): the default retry backs off to a second and can step right over it.
     await expect(async () => {
       await page.clock.runFor(300);
       await expect(page.locator("html")).toHaveAttribute("data-boot", /handover|lifting/, { timeout: 100 });
-    }).toPass({ timeout: 10_000 });
+    }).toPass({ timeout: 10_000, intervals: [100] });
     await page.clock.runFor(1_000);
     await expect(page.locator("html")).not.toHaveAttribute("data-boot");
     await expect(boot).toBeHidden();
@@ -178,6 +184,58 @@ test.describe("projects", () => {
     await expect(card.locator(".facts")).toBeHidden();
     await detail.locator("summary").click();
     await expect(card.locator(".facts")).toBeVisible();
+  });
+});
+
+test.describe("the public record", () => {
+  test("GitHub's own figures close the projects, each a number, with the day they were counted", async ({ page }) => {
+    await page.goto("/#projects");
+    const card = page.locator("#projects .card").last();
+    await expect(card.locator(".card-title")).toHaveText("GitHub, measured");
+    await expect(card.locator(".card-eyebrow")).toHaveText(/^counted by GitHub on \d{1,2} \w{3} \d{4}$/);
+    await expect(card.locator(".metric")).toHaveCount(6);
+    for (const figure of await card.locator(".metric .sr-only + dd .sr-only").allTextContents()) expect(figure).toMatch(/^\d+$/);
+    await expect(card.getByRole("link", { name: "Open my GitHub profile" })).toHaveAttribute("href", /github\.com\//);
+    // The merged pull requests are shown as what they changed, each a link to the pull request itself.
+    const pulls = card.locator("h4 + ul a");
+    expect(await pulls.count()).toBeGreaterThan(0);
+    for (const href of await pulls.evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
+      expect(href).toMatch(/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+$/);
+    }
+  });
+
+  test("the year on GitHub is drawn whole: every week the page places is in the file, and the floor under them", async ({ page }) => {
+    await page.goto("/#projects");
+    const plot = page.locator(".year-plot");
+    await expect(plot).toHaveAttribute("aria-label", /^Contributions a day, .+: [\d,]+ over \d+ active days/);
+    const hrefs = await plot.locator("use").evaluateAll((uses) => uses.map((use) => use.getAttribute("href")!));
+    expect(hrefs.length).toBeGreaterThanOrEqual(53);
+    const file = await (await page.request.get(hrefs[0].split("#")[0])).text();
+    for (const href of hrefs) expect(file).toContain(`<g id="${href.split("#")[1]}">`);
+    expect(file).not.toMatch(/NaN|undefined/);
+  });
+
+  test("every toolbox group shown has its own glyph", async ({ page }) => {
+    await page.goto("/#toolbox");
+    const groups = page.locator("#toolbox h3");
+    await expect(groups).toHaveCount(6);
+    await expect(page.locator("#toolbox h3 svg")).toHaveCount(6);
+  });
+
+  test("a tool with a brand mark shows it, and the sprite holds every mark the page asks for", async ({ page }) => {
+    await page.goto("/#toolbox");
+    const hrefs = await page
+      .locator("#toolbox li svg use")
+      .evaluateAll((uses) => uses.map((use) => use.getAttribute("href") ?? ""));
+    expect(hrefs.length).toBeGreaterThan(10);
+    const sprite = await (await page.request.get("/tool-logos.svg")).text();
+    for (const href of hrefs) expect(sprite).toContain(`<symbol id="${href.split("#")[1]}"`);
+    // The marks that are images load only near the screen, so each file is asked for by name.
+    const images = await page
+      .locator("#toolbox li img")
+      .evaluateAll((marks) => marks.map((mark) => mark.getAttribute("src") ?? ""));
+    expect(images.length).toBeGreaterThan(0);
+    for (const src of images) expect((await page.request.get(src)).ok(), src).toBe(true);
   });
 });
 
@@ -634,7 +692,7 @@ test.describe("details", () => {
   test("the focus ring is the light blue and the footer links are full targets", async ({ page }) => {
     await page.goto("/");
     const links = page.locator(".home-footer a");
-    await expect(links).toHaveCount(3);
+    await expect(links).toHaveCount(4);
     for (const height of await links.evaluateAll((all) => all.map((a) => a.getBoundingClientRect().height))) {
       expect(height).toBeGreaterThanOrEqual(24);
     }

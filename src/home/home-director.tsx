@@ -276,6 +276,9 @@ export function HomeDirector({ hero, sections, footer }: { hero: ReactNode; sect
         return;
       }
       root.dataset.boot = "handover";
+      // The rest of the hero arrives under the name, and outlasts the screen.
+      root.dataset.heroIn = "";
+      window.setTimeout(() => delete root.dataset.heroIn, 1800);
       const duration = 820;
       for (const [from, to] of pairs) {
         if (!from || !to) continue;

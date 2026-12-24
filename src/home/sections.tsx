@@ -1,4 +1,5 @@
 import { Card, More, Section } from "@/home/blocks";
+import { GitHubActivity } from "@/home/github-activity";
 import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 import { CountUp } from "@/components/count-up";
 import { ExperienceRecord } from "@/components/experience-record";
@@ -11,6 +12,7 @@ import { TechnicalTag } from "@/components/technical-tag";
 import { ToolGroup } from "@/components/tool-group";
 import { ToolboxExplorer } from "@/components/toolbox-explorer";
 import { caseStudies } from "@/content/case-studies";
+import { githubStats } from "@/content/github-stats";
 import { roles } from "@/content/experience";
 import { proofRow } from "@/content/metrics";
 import { mjolnir } from "@/content/mjolnir-facts";
@@ -174,7 +176,92 @@ function ProjectsSection() {
           </div>
         </Card>
       ))}
+      <GitHubCard />
     </Section>
+  );
+}
+
+/**
+ * The public record beyond the three products, as GitHub's own API counts it.
+ * The build refreshes the reading (`npm run stats:sync`) and the card says
+ * when it was taken.
+ */
+function GitHubCard() {
+  const measured = new Date(githubStats.measuredAt).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const figures = [
+    [githubStats.commitsLastYear, "public commits", "In the last 12 months."],
+    [githubStats.pullsOpened, "pull requests opened", `${githubStats.pullsOwn} of them in my own repositories.`],
+    [githubStats.issuesOpened, "issues opened", `${githubStats.issuesOwn} of them in my own repositories.`],
+    [githubStats.mergedUpstream, "pull requests merged upstream", "Into projects that are not mine."],
+    [githubStats.upstreamProjects.length, "projects that merged them", "Each one reviewed by its own maintainers."],
+    [githubStats.ownRepos, "public repositories", "Written and maintained by me."],
+  ] as const;
+  // The code and test changes are shown; what the others are is said, not left to a click.
+  const pulls = githubStats.mergedPulls;
+  const shown = pulls.filter((pull) => /^(fix|tests?)\b/i.test(pull.title)).slice(0, 6);
+  const others = githubStats.mergedUpstream - shown.length;
+  const docs = pulls.filter((pull) => /^docs?\b/i.test(pull.title)).length;
+  return (
+    <Card eyebrow={`counted by GitHub on ${measured}`} title="GitHub, measured">
+      <GitHubActivity />
+      <dl className="metrics metrics-3 mt-7">
+        {figures.map(([value, label, detail]) => (
+          <div key={label} className="metric">
+            <dt className="sr-only">{label}</dt>
+            <dd>
+              <span className="metric-value">
+                <CountUp value={String(value)} />
+              </span>
+              <span className="metric-label">{label}</span>
+              <span className="metric-detail">{detail}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {shown.length > 0 && (
+        <>
+          <h4 className="mt-7 t-small font-semibold text-ink">What the merged pull requests changed</h4>
+          <ul className="mt-3 grid gap-2.5">
+            {shown.map((pull) => (
+              <li key={`${pull.repo}#${pull.number}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                <a href={`https://github.com/${pull.repo}/pull/${pull.number}`} className="link-underline t-small text-ink">
+                  {pull.title}
+                </a>
+                <span className="data text-muted">
+                  {pull.repo} #{pull.number}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {docs > 0 && (
+            <p className="mt-4 t-small text-muted">
+              {docs} of the other {others} fix documentation: a link, an anchor or an image that pointed at
+              something no longer there. Every project is listed below.
+            </p>
+          )}
+        </>
+      )}
+      <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Projects that merged my pull requests">
+        {githubStats.upstreamProjects.map((project) => (
+          <li key={project}>
+            <TechnicalTag href={`https://github.com/${project}/pulls?q=is%3Apr+is%3Amerged+author%3A${githubStats.user}`}>
+              {project}
+            </TechnicalTag>
+          </li>
+        ))}
+      </ul>
+      <div className="card-actions">
+        <a href={contact.github} className="action action-secondary">
+          <GitHubIcon size={15} />
+          Open my GitHub profile
+        </a>
+      </div>
+    </Card>
   );
 }
 
@@ -315,11 +402,14 @@ function RecommendationsSection() {
         </p>
       }
     >
-      {featured.map((recommendation) => (
-        <Card key={recommendation.name}>
-          <RecommendationCard recommendation={recommendation} />
-        </Card>
-      ))}
+      {/* A deck where the screen has room for it: see `.stack` in the stylesheet. */}
+      <div className="stack">
+        {featured.map((recommendation) => (
+          <Card key={recommendation.name}>
+            <RecommendationCard recommendation={recommendation} />
+          </Card>
+        ))}
+      </div>
       <Card>
         <details className="recommendations-more">
           <summary>

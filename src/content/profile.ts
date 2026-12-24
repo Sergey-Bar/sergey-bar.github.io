@@ -7,8 +7,8 @@
  */
 
 export const profile = {
-  /** The LinkedIn headline, verbatim in substance. */
-  headline: "Senior QA Automation Engineer",
+  /** The title the site leads with; the role held now is in `experience.ts`. */
+  headline: "QA Tech Lead & AI Automation Engineer",
   sectors: [
     "Defense",
     "Semiconductor Metrology",

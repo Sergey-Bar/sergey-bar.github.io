@@ -113,9 +113,9 @@ def main() -> None:
     first = name.split(" ")[0]
     draw.text((x - 4, 128), "I'm ", font=title_font, fill=INK)
     draw.text((x - 4 + draw.textlength("I'm ", font=title_font), 128), f"{first},", font=title_font, fill=SKY)
-    draw.text((x - 4, 220), "Senior QA", font=title_font, fill=INK)
+    draw.text((x - 4, 220), "QA Tech Lead", font=title_font, fill=INK)
 
-    draw.text((x, 340), "Automation Engineer", font=font(30, bold=True), fill=INK)
+    draw.text((x, 340), "& AI Automation Engineer", font=font(30, bold=True), fill=INK)
     draw.text((x, 382), headline, font=font(26), fill=MUTED)
 
     # Proof row: three figures read from the site's own content.

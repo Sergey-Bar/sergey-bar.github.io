@@ -40,8 +40,8 @@ export function MotionDirector() {
   /**
    * Arrivals. A `[data-reveal]` element (the scan's meter, which fills) gets
    * `data-in` the first time it crosses into the lower 92% of the viewport, and
-   * is then left alone. Nothing fades or rises into place: content is simply
-   * there when the reader reaches it. With reduced motion, or without an
+   * is then left alone. What moves with the scroll is the stylesheet's own
+   * (scroll timelines), not this. With reduced motion, or without an
    * observer, everything is shown as finished.
    */
   useEffect(() => {
@@ -81,6 +81,30 @@ export function MotionDirector() {
     );
     targets.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
+  }, [enabled, pathname]);
+
+  /**
+   * The featured recommendations stack as a deck (`.stack` in the stylesheet),
+   * but only while every card fits between the top and the ask bar: a card
+   * that sticks taller than the room it has would hide its own end.
+   */
+  useEffect(() => {
+    const stack = document.querySelector<HTMLElement>(".stack");
+    if (!stack || !enabled) return;
+    const cards = Array.from(stack.children) as HTMLElement[];
+    const fit = () => {
+      const bar = document.querySelector<HTMLElement>(".composer")?.offsetHeight ?? 0;
+      const room = window.innerHeight - bar - 120;
+      stack.toggleAttribute("data-stack", cards.every((card) => card.offsetHeight <= room));
+    };
+    const observer = new ResizeObserver(fit);
+    cards.forEach((card) => observer.observe(card));
+    window.addEventListener("resize", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+      stack.removeAttribute("data-stack");
+    };
   }, [enabled, pathname]);
 
   /**

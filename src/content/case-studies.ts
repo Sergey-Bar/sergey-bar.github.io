@@ -63,7 +63,7 @@ export const caseStudies: readonly CaseStudy[] = [
     title: "A memory leak root-caused on a $30M video platform",
     context: flir.scope,
     problem:
-      "A critical memory leak on an enterprise video platform with thousands of installations, found while leading QA across software, firmware and hardware integration.",
+      "The video client crashed within a day or two whenever a tile ran a camera tour, a loop that shows several cameras in one tile to save screen space. Found while leading QA across software, firmware and hardware integration, on a platform with thousands of installations.",
     approach: [
       flir.impact[1],
       flir.ownership[1],
@@ -79,7 +79,7 @@ export const caseStudies: readonly CaseStudy[] = [
         detail: releases.detail,
       },
     ],
-    outcome: `${releases.value} major releases delivered with zero critical production defects, and a ${stability.value} stability improvement from one root cause found with the right instruments.`,
+    outcome: `A client that runs camera tours without crashing, a ${stability.value} stability improvement, and ${releases.value} major releases delivered with zero critical production defects.`,
     stat: { value: stability.value, label: stability.label },
   },
 ];

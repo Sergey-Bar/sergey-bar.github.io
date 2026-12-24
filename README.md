@@ -1,6 +1,6 @@
 # sergey-bar.github.io
 
-Personal site for Sergey Bar, Senior QA Automation Engineer.
+Personal site for Sergey Bar, QA Tech Lead & AI Automation Engineer.
 Static export, GitHub Pages, no analytics, no CV file; the CV is sent on request by email or on LinkedIn.
 
 One page: `/`, the whole record as one document, plus the 404. LinkedIn is the
@@ -131,6 +131,8 @@ rather than a gap's height below it.
 Blue, white and black, after the LinkedIn profile. Near-black ground, a dark
 grey panel, LinkedIn blue for fills, a brighter blue for text and glows on
 black, and white type. Every status mark is a blue; there is no second hue.
+The band of five figures under About and the panel under Contact are the
+page's two bold panels: deep blue on either ground, the text in white.
 
 There are two grounds, light and dark. The page is light unless the reader
 picks another with the small button in the top right corner, which steps
@@ -180,10 +182,31 @@ No animation library. Motion is one vocabulary in `globals.css`: `--ease-out`
 for anything entering, `--ease-in-out` for anything moving on screen,
 `--ease-spring` (a damped spring sampled into `linear()`, under 4% overshoot)
 for what lands, never ease-in on a control, interaction feedback under 300ms,
-and the longer durations reserved for the opening screen. Nothing fades or
-rises into place on scroll: content is there when the reader reaches it. Two
-things do arrive, a figure that counts up and the scan's meter that fills,
-and only when they were off screen as the page opened (the motion director's
+and the longer durations reserved for the opening screen.
+
+The page moves with the scroll, and only with it. Every state is a function of
+where the page is scrolled, never of time (CSS scroll timelines, no script), so
+a reload mid-page shows what belongs to that position and nothing replays:
+a card rises into place and grows to its size as it clears the ask bar; a
+section's heading comes up from behind its own baseline; its lead paragraph
+fills with ink line by line as it is read; the career's rail is drawn down to
+the line the reader is on, and each role's mark lights as the line reaches it;
+a thin rail on the menu's edge (under the top bar on a phone) fills with the
+share of the page read; and the portrait falls behind the text as the hero
+leaves. Only transforms and clips move. No text is ever faded, so it holds its
+contrast at every position. A browser without scroll timelines, a reader who
+asked for less motion and a page without scripts get the page as it is laid
+out. A product screen settles into its frame as it arrives. The three featured
+recommendations are a deck: each sticks under the last, which steps back as the
+next one arrives; the motion director deals it only while every card fits
+between the top and the ask bar, because a card that sticks taller than its
+room would hide its own end. In the menu, where the browser draws anchors, the
+bar beside the section in view is one mark that slides to the next. The opening
+screen's handover brings the statement in word by word under the name, then
+the outcomes and the links, once a session.
+
+Two things arrive on a clock, a figure that counts up and the scan's meter
+that fills, and only when they were off screen as the page opened (the motion director's
 observer reports the page as it opened first, and arms, `data-armed`, only
 what is out of view then). A reload that restores the scroll, or an address that lands on a
 section, shows what is in view as it is, with the final figures, so a refresh
@@ -205,6 +228,20 @@ reader turns on "Reduce motion" in the accessibility menu (an old stored
 left stuck with no way back). Nothing on the page waits for an
 animation to be read, so reduced motion changes only the light.
 
+Each toolbox group has its own glyph, drawn for this page
+(`src/components/toolbox-icons.tsx`): one path each, on the topic icons' grid.
+A tool whose maker has a mark shows it in its tag. Most are symbols in one
+sprite, `public/tool-logos.svg`, fetched once and drawn in the brand's own
+colour, or in the text's where that colour would not read on the dark ground.
+The few whose mark only exists in its maker's colours are small images in
+`public/tool-logos/`, loaded as they near the screen. `npm run logos`
+(`scripts/build-tool-logos.mjs`) writes the sprite and the table beside it,
+`src/content/tool-logos.ts`, from two dev-only packages (simple-icons, and
+devicon for the brands simple-icons had to drop) and from the files kept in
+`scripts/tool-logos/`; the script's header says where each kept file came
+from. Each tool is named in that script on purpose, so a tool with no entry,
+or no public mark, shows none. The marks are their owners' trademarks, shown
+only to name the tool.
 The toolbox has a small search island, matching disciplines and tool names.
 Group content is server-rendered, with a live result count and clear empty state.
 The game opens from the "Play" button in the "Something fun" section. It is a `next/dynamic` chunk that is never referenced by the HTML, so
@@ -262,8 +299,8 @@ in `src/content/routes.json`, and fails closed:
 
 | Budget | Limit | Current |
 |---|---|---|
-| JavaScript, gzip (external + inline, excluding the `noModule` polyfill chunk) | 150KB | 141.8KB |
-| Stylesheet, gzip | 20KB | 17.7KB |
+| JavaScript, gzip (external + inline, excluding the `noModule` polyfill chunk) | 150KB | 147.4KB |
+| Stylesheet, gzip | 20KB | 18.2KB |
 | Self-hosted fonts | 140KB | 107.5KB |
 
 It also fails if the built page set or the Lighthouse URL list disagrees with
@@ -302,6 +339,30 @@ It is deliberately **not** drift-locked: the downloads number would fail
 `content:check` on every run. If the registry is unreachable the script keeps the
 previous reading and marks it `stale`, and the page says so. It never fails a
 deploy over a third-party API.
+
+### The GitHub record
+
+`src/content/github-stats.ts` is written the same way by
+`scripts/sync-github-stats.mjs`, from GitHub's public REST API: public commits in
+the last twelve months, pull requests merged into projects that are not mine,
+the projects that merged them, and my own public repositories. The card that
+closes Projects, "GitHub, measured", shows them with the day they were counted.
+It opens with the year as an isometric skyline: a column a day, on a square-root
+scale, standing up week by week as it scrolls into view. The same script reads
+the days from the public page behind the profile's own graph (they are not in
+the REST API) and draws them into `public/github-activity.svg`, one group per
+week, so the page itself carries only 53 references. Streaks, the languages by
+size of code (HTML and CSS left out), and the pull requests and issues opened
+come from the same run. It also shows the
+merged pull requests that changed code or tests, each under its own title and
+linked, and says in a sentence what the others are: mostly documentation
+fixes. The page's foot says what has to pass before the site is published, and
+links to the workflow's runs. No token is needed;
+one (`GITHUB_TOKEN` or `GH_TOKEN`) only raises the rate limit, and the deploy
+job passes the workflow's own to that one step. A reading under an hour old is
+kept as it is, and an unreachable API keeps the previous reading, marked
+`stale`. The workflow also runs once a day on a schedule, so both counters stay
+current without a push.
 
 ## Static assets
 

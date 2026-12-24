@@ -8,12 +8,12 @@
 
 export const site = {
   name: "Sergey Bar",
-  role: "Senior QA Automation Engineer",
+  role: "QA Tech Lead & AI Automation Engineer",
   domain: "https://sergey-bar.github.io",
-  title: "Sergey Bar · Senior QA Automation Engineer",
+  title: "Sergey Bar · QA Tech Lead & AI Automation Engineer",
   // Under 160 characters, so a search result shows all of it.
   description:
-    "Senior QA Automation Engineer. 5+ years across defence, semiconductor and enterprise security: test frameworks from zero in TypeScript, Python and Playwright.",
+    "QA Tech Lead & AI Automation Engineer. 5+ years in defence, semiconductor and enterprise security: test frameworks from zero in TypeScript and Python.",
   locale: "en_US",
   location: "Israel",
 } as const;
@@ -29,12 +29,11 @@ export const contact = {
   email: "Sergeybaris@gmail.com",
   /** Where a barrier or a mistake on the site can be reported in the open. */
   questions: "https://github.com/Sergey-Bar/sergey-bar.github.io/issues/new",
+  /** The runs of the workflow that checks this site before it is published. */
+  checks: "https://github.com/Sergey-Bar/sergey-bar.github.io/actions/workflows/verify.yml",
 } as const;
 
 export const availability = {
-  /**
-   * Two lanes, stated plainly: the QA track and the management track the CV
-   * and the profile are both open to.
-   */
-  roles: ["QA Roles", "Product Management"],
+  /** One lane: a page that asks for two kinds of job reads as unsure of both. */
+  roles: ["QA Roles"],
 } as const;
