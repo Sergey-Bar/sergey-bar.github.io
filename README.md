@@ -371,9 +371,14 @@ current without a push.
 optimisation or generation runtime, so the OG image is a static 1200×630 PNG by
 necessity; `python scripts/og-image.py` regenerates it on the site's theme from
 the portrait and the content modules (Pillow, Windows system fonts).
-`public/portrait-480.webp` (13KB) is what the page shows: the hero draws the
-portrait at most 232px wide, 464 on a 2x screen. `public/portrait.webp` (900px)
-is its source and what the social preview generator reads. It is the LinkedIn profile photo, cropped to the face and resized to 900×900 from the 1254×1254 original, with a natural finish applied in the file (the upscaler's skin texture filtered, colour eased, fine grain); the crop lives in the file, not in CSS, so nothing is scaled up on screen. `public/favicon.svg` is the vector form of the same mark.
+`public/portrait-480.webp` (25KB) is what the page shows: the hero draws the
+portrait at most 232px wide, 464 on a 2x screen. It is the profile photo cut out
+of its background, so one file serves both themes: `.portrait-disc` and
+`.avatar img` in `globals.css` paint a clean ground behind it, pale daylight on
+the light page and a deep blue on the dark. `public/portrait.webp` (900px) is
+the same crop with the dark ground in the file; the social preview generator and
+the JSON-LD read that one, since neither can draw a ground. The crop lives in
+the files, not in CSS, so nothing is scaled up on screen. `public/favicon.svg` is the vector form of the same mark.
 
 There is deliberately no `src/app/favicon.ico`: Next emits that convention file
 ahead of the explicit `metadata.icons` list, so a leftover one silently wins the
