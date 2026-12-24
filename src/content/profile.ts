@@ -7,7 +7,7 @@
  */
 
 export const profile = {
-  /** The LinkedIn headline, verbatim in substance. */
+  /** The title the site leads with; the role held now is in `experience.ts`. */
   headline: "QA Tech Lead & AI Automation Engineer",
   sectors: [
     "Defense",
@@ -16,9 +16,9 @@ export const profile = {
     "SaaS",
   ],
   /** LinkedIn top skills, in the order the profile lists them. */
-  topSkills: ["Team Leadership", "Quality Assurance", "Test Automation"],
+  topSkills: ["Test Automation", "Playwright", "TypeScript"],
   /** The headline's instruments. */
-  instruments: ["Embedded · HW/SW", "Python", "Playwright", "CI/CD"],
+  instruments: ["TypeScript", "Python", "Playwright", "CI/CD", "AI coding agents"],
   /** The distinction About opens with, worded as the roles in `experience.ts` state it. */
   distinction:
     "I was the first QA hire on a product twice. At Enabley I wrote its first test plans and QA documentation. On a defence platform I am the sole quality owner, and built its quality lifecycle from zero: strategy, gates, release criteria, automation.",

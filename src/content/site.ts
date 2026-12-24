@@ -3,7 +3,7 @@
  *
  * The record itself lives on LinkedIn and the work lives on GitHub: this site
  * publishes no CV copy and no phone number; the email is the one direct route. Aligned with
- * the published LinkedIn profile and CV (October 2026).
+ * the published LinkedIn profile and CV (December 2026).
  */
 
 export const site = {
@@ -13,7 +13,7 @@ export const site = {
   title: "Sergey Bar · QA Tech Lead & AI Automation Engineer",
   // Under 160 characters, so a search result shows all of it.
   description:
-    "QA Tech Lead & AI Automation Engineer. 5+ years across defence, semiconductor and enterprise security: test strategy from zero, Playwright and Python gates.",
+    "QA Tech Lead & AI Automation Engineer. 5+ years in defence, semiconductor and enterprise security: test frameworks from zero in TypeScript and Python.",
   locale: "en_US",
   location: "Israel",
 } as const;

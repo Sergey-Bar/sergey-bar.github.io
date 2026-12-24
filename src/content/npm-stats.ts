@@ -9,7 +9,7 @@ export const npmStats = {
   "downloadsAllTime": 12963,
   "windowStart": "2026-11-24",
   "windowEnd": "2026-12-24",
-  "measuredAt": "2026-12-24T12:13:44.013Z",
+  "measuredAt": "2026-12-24T12:32:17.684Z",
   "stale": false
 } as const;
 
