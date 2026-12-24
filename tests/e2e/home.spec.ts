@@ -643,6 +643,29 @@ test.describe("details", () => {
     expect(natural).toBeGreaterThanOrEqual(Math.min(shown, 464));
   });
 
+  test("the portrait is a cutout, and its ground follows the theme", async ({ page }) => {
+    await page.goto("/");
+    const portrait = page.locator(".portrait-img");
+    await expect(portrait).toHaveJSProperty("complete", true);
+    // The file's corner is see-through, or the theme's ground would never show.
+    const cornerAlpha = await portrait.evaluate((img: HTMLImageElement) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d")!;
+      context.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1);
+      return context.getImageData(0, 0, 1, 1).data[3];
+    });
+    expect(cornerAlpha).toBe(0);
+    for (const selector of [".portrait-disc", ".avatar img"]) {
+      const ground = () => page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundImage);
+      await page.evaluate(() => delete document.documentElement.dataset.theme);
+      const light = await ground();
+      await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
+      expect(light).toContain("radial-gradient");
+      expect(await ground()).not.toBe(light);
+    }
+  });
+
   test("the context ring fills as the page is read, and stays out of a screen reader's way", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");

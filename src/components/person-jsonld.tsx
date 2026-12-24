@@ -15,7 +15,7 @@ export function PersonJsonLd() {
     jobTitle: site.role,
     description: site.description,
     url: site.domain,
-    image: `${site.domain}${images.portrait}`,
+    image: `${site.domain}${images.photo}`,
     knowsAbout: [...profile.topSkills, ...profile.sectors],
     address: {
       "@type": "PostalAddress",

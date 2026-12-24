@@ -533,8 +533,13 @@
   inset: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: var(--color-surface-2);
   box-shadow: 0 30px 80px light-dark(oklch(30% 0.05 260 / 0.22), #0009), inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 8%, transparent);
+}
+/* The portrait is a cutout, so one file stands on a clean ground in both
+   themes: soft daylight on the light page, a deep studio blue on the dark. */
+.portrait-disc,
+.avatar img {
+  background: radial-gradient(circle at 38% 30%, light-dark(oklch(98.5% 0.008 258), oklch(46% 0.075 258)), light-dark(oklch(86% 0.05 256), oklch(23% 0.045 262)) 95%);
 }
 /* The file is already cropped to the face: no transform scaling, which would
    enlarge a rasterised texture and blur it. */

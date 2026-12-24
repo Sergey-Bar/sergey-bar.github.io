@@ -12,10 +12,13 @@
  * defeats the browser cache and the social-preview caches, which key on the URL.
  */
 export const images = {
-  /** 480px: the hero shows it at most 232px wide, 464 on a 2x screen. The 900px
-   * source stays beside it for the social preview generator. */
-  portrait: "/portrait-480.webp?v=20261031",
-  og: "/og.png?v=20261224c",
+  /** 480px: the hero shows it at most 232px wide, 464 on a 2x screen. A cutout:
+   * the stylesheet paints the ground behind it, one for each theme. */
+  portrait: "/portrait-480.webp?v=20261224",
+  /** 900px with the dark ground in the file, for whatever draws it off the page:
+   * search engines and the social preview generator. */
+  photo: "/portrait.webp?v=20261224",
+  og: "/og.png?v=20261224d",
 } as const;
 
 export const hero = {
