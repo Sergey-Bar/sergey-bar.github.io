@@ -37,7 +37,7 @@ export const proofRow: readonly Metric[] = [
     label: "times first QA hire",
     detail:
       "First QA hire twice: at Enabley, and as sole quality owner of a security-critical defense platform.",
-    hero: "first QA hire: on a training platform and on a defence platform",
+    hero: "first QA hire: on a training platform and on a defense platform",
     source: "linkedin",
   },
   {

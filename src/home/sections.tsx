@@ -344,7 +344,7 @@ function ExperienceSection() {
         <p>
           I started in 2021 as the first QA hire on a training platform with 1M+ users. Since
           then I have led four QA engineers on an enterprise video platform, and I am now the
-          sole quality owner on a defence platform. References are available on request, and the
+          sole quality owner on a defense platform. References are available on request, and the
           full record is on LinkedIn.
         </p>
       }

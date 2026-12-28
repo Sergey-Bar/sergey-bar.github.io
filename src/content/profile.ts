@@ -21,5 +21,5 @@ export const profile = {
   instruments: ["TypeScript", "Python", "Playwright", "CI/CD", "AI coding agents"],
   /** The distinction About opens with, worded as the roles in `experience.ts` state it. */
   distinction:
-    "I was the first QA hire on a product twice. At Enabley I wrote its first test plans and QA documentation. On a defence platform I am the sole quality owner, and built its quality lifecycle from zero: strategy, gates, release criteria, automation.",
+    "I was the first QA hire on a product twice. At Enabley I wrote its first test plans and QA documentation. On a defense platform I am the sole quality owner, and built its quality lifecycle from zero: strategy, gates, release criteria, automation.",
 } as const;
