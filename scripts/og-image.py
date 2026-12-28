@@ -113,9 +113,12 @@ def main() -> None:
     first = name.split(" ")[0]
     draw.text((x - 4, 128), "I'm ", font=title_font, fill=INK)
     draw.text((x - 4 + draw.textlength("I'm ", font=title_font), 128), f"{first},", font=title_font, fill=SKY)
-    draw.text((x - 4, 220), "QA Tech Lead", font=title_font, fill=INK)
+    role_size = 84
+    while draw.textlength("Senior QA Engineer", font=font(role_size, bold=True)) > 600:
+        role_size -= 2
+    draw.text((x - 4, 232), "Senior QA Engineer", font=font(role_size, bold=True), fill=INK)
 
-    draw.text((x, 340), "& AI Automation Engineer", font=font(30, bold=True), fill=INK)
+    draw.text((x, 340), "Test Automation & AI", font=font(30, bold=True), fill=INK)
     draw.text((x, 382), headline, font=font(26), fill=MUTED)
 
     # Proof row: three figures read from the site's own content.
