@@ -9,8 +9,10 @@
 export const site = {
   name: "Sergey Bar",
   role: "Senior QA Engineer · Test Automation & AI",
+  stack: "Playwright · TypeScript · Python · CI/CD | Defense & Security",
   domain: "https://sergey-bar.github.io",
-  title: "Sergey Bar · Senior QA Engineer · Test Automation & AI",
+  title:
+    "Sergey Bar · Senior QA Engineer · Test Automation & AI | Playwright · TypeScript · Python · CI/CD | Defense & Security",
   // Under 160 characters, so a search result shows all of it.
   description:
     "Senior QA Engineer, test automation and AI. 5+ years in defence, semiconductor and enterprise security: test frameworks from zero in TypeScript and Python.",
