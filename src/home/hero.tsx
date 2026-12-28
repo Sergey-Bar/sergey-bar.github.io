@@ -7,6 +7,12 @@ import { proofRow } from "@/content/metrics";
 import { recommendations } from "@/content/recommendations";
 import { contact, site } from "@/content/site";
 
+/** The statement as sentences, one a line, each word numbered across the whole of it. */
+let count = 0;
+const pitch = hero.positioning
+  .split(/(?<=\.) /)
+  .map((sentence) => sentence.split(" ").map((word) => ({ word, i: count++ })));
+
 /**
  * The top of the page: who, what, and the two ways to act on it, beside the
  * portrait, with the employers underneath. Everything is on the first frame:
@@ -33,10 +39,16 @@ export function Hero() {
           <p className="hero-pitch">
             <span className="sr-only">{hero.positioning}</span>
             <span aria-hidden="true">
-              {hero.positioning.split(" ").map((word, i) => (
-                <Fragment key={i}>
-                  <span style={{ "--i": i } as CSSProperties}>{word}</span>{" "}
-                </Fragment>
+              {pitch.map((sentence) => (
+                <span key={sentence[0].i} className="line">
+                  {sentence.map(({ word, i }) => (
+                    <Fragment key={i}>
+                      <span className="word" style={{ "--i": i } as CSSProperties}>
+                        {word}
+                      </span>{" "}
+                    </Fragment>
+                  ))}
+                </span>
               ))}
             </span>
           </p>
