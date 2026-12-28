@@ -59,6 +59,7 @@ test.describe("the first screen", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1, name: "Sergey Bar" })).toBeInViewport();
     await expect(page.locator(".hero-role")).toHaveText("Senior QA Engineer · Test Automation & AI");
+    await expect(page.locator(".hero-stack")).toHaveText("Playwright · TypeScript · Python · CI/CD | Defense & Security");
     await expect(page.getByRole("img", { name: "Sergey Bar" })).toBeInViewport();
     // The pitch is backed on the first screen: three outcomes, each a figure and what it counts.
     const proof = page.locator(".hero-proof li");
