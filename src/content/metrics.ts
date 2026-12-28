@@ -33,14 +33,6 @@ export const proofRow: readonly Metric[] = [
     source: "linkedin",
   },
   {
-    value: "2×",
-    label: "times first QA hire",
-    detail:
-      "First QA hire twice: at Enabley, and as sole quality owner of a security-critical defense platform.",
-    hero: "first QA hire: on a training platform and on a defense platform",
-    source: "linkedin",
-  },
-  {
     value: "40%",
     label: "stability improvement",
     detail:
@@ -53,6 +45,7 @@ export const proofRow: readonly Metric[] = [
     label: "faster issue resolution",
     detail:
       "Optimised bug-reporting pipelines plus cross-team triage at FLIR.",
+    hero: "faster issue resolution through better bug reporting and triage",
     source: "linkedin",
   },
 ];
