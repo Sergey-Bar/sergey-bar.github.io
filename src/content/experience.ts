@@ -95,7 +95,7 @@ export const roles: readonly Role[] = [
       "Set the bug reporting format: reproduction steps, severity, expected versus actual",
     ],
     impact: [
-      "Validated REST APIs with Postman and tested GraphQL queries for data accuracy across the full stack",
+      "Validated REST APIs with Postman for data accuracy across the full stack",
       "Executed manual functional, regression and exploratory testing to full requirement coverage across web and mobile-first clients",
       "Bug reporting carried structured reproduction steps and severity classification, which is what made cross-team triage fast",
     ],
