@@ -368,10 +368,9 @@ current without a push.
 
 `public/favicon.svg` is the one source of the icon; `scripts/icons.mjs` renders
 `favicon-32.png`, `icon-512.png` and `apple-icon.png` from it on every build.
-`public/og.png` is a committed binary. GitHub Pages has no image
-optimisation or generation runtime, so the OG image is a static 1200×630 PNG by
-necessity; `python scripts/og-image.py` regenerates it on the site's theme from
-the portrait and the content modules (Pillow, Windows system fonts).
+`public/og.jpg` is the link preview: a committed 1402x840 screenshot of a light
+card, centred so that a 1.91:1 crop keeps all of it. `scripts/og-image.py`
+still draws the older dark card and is no longer used by the site.
 `public/portrait-480.webp` (25KB) is what the page shows: the hero draws the
 portrait at most 232px wide, 464 on a 2x screen. It is the profile photo cut out
 of its background, so one file serves both themes: `.portrait-disc` and
