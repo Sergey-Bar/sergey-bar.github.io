@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run stats:sync && next build && npm run build:pages",
+    "build": "npm run stats:sync && node scripts/icons.mjs && next build && npm run build:pages",
     "build:pages": "node scripts/pages-artifacts.mjs",
     "start": "npx serve out",
     "lint": "eslint",

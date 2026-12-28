@@ -366,8 +366,9 @@ current without a push.
 
 ## Static assets
 
-`public/og.png`, `public/icon-512.png`, `public/apple-icon.png` and
-`public/favicon-32.png` are committed binaries. GitHub Pages has no image
+`public/favicon.svg` is the one source of the icon; `scripts/icons.mjs` renders
+`favicon-32.png`, `icon-512.png` and `apple-icon.png` from it on every build.
+`public/og.png` is a committed binary. GitHub Pages has no image
 optimisation or generation runtime, so the OG image is a static 1200×630 PNG by
 necessity; `python scripts/og-image.py` regenerates it on the site's theme from
 the portrait and the content modules (Pillow, Windows system fonts).
@@ -378,7 +379,7 @@ of its background, so one file serves both themes: `.portrait-disc` and
 the light page and a deep blue on the dark. `public/portrait.webp` (900px) is
 the same crop with the dark ground in the file; the social preview generator and
 the JSON-LD read that one, since neither can draw a ground. The crop lives in
-the files, not in CSS, so nothing is scaled up on screen. `public/favicon.svg` is the vector form of the same mark.
+the files, not in CSS, so nothing is scaled up on screen.
 
 There is deliberately no `src/app/favicon.ico`: Next emits that convention file
 ahead of the explicit `metadata.icons` list, so a leftover one silently wins the

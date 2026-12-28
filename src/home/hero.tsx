@@ -27,6 +27,7 @@ export function Hero() {
             {site.name}
           </h1>
           <p className="hero-role">{site.role}</p>
+          <p className="hero-stack">{site.stack}</p>
           {/* A span a word, so the opening screen can bring the statement in word by
               word. A screen reader gets the sentence whole, not eleven stops. */}
           <p className="hero-pitch">
