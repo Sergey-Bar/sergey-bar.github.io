@@ -53,7 +53,7 @@ figure, its one-line pitch and the repository, with how it works and its
 numbers behind one line; a case study shows the problem, the outcome and one
 figure, with the approach and evidence behind one line; a role shows its scope
 with the responsibilities and outcomes behind one line; three recommendations
-lead and the other eleven open on request. The foot repeats the three ways to
+lead and the other twelve open on request. The foot repeats the three ways to
 reach Sergey.
 
 All of it is rendered on the server (`src/home/sections.tsx`,
@@ -463,9 +463,9 @@ earlier chat design that this page replaced.
 
 ## LinkedIn recommendations
 
-`src/content/recommendations.ts` transcribes 14 recommendations from four
+`src/content/recommendations.ts` transcribes 15 recommendations, 14 from four
 user-supplied LinkedIn screenshots. Titles are the labels shown in those images.
 Pavel Kagansky, Roey Alon and Omer Fefer have excerpt flags: only complete
 visible sentences are included, with no reconstruction of text behind More.
 The home page features three recommendations and a native disclosure for the
-remaining eleven. Initials are decorative; no third-party portraits are generated.
+remaining twelve. Initials are decorative; no third-party portraits are generated.
