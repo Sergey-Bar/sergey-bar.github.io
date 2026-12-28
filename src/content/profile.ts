@@ -8,7 +8,7 @@
 
 export const profile = {
   /** The title the site leads with; the role held now is in `experience.ts`. */
-  headline: "QA Tech Lead & AI Automation Engineer",
+  headline: "Senior QA Engineer · Test Automation & AI",
   sectors: [
     "Defense",
     "Semiconductor Metrology",
