@@ -91,7 +91,7 @@ export const roles: readonly Role[] = [
     scope:
       "An enterprise mobile-first training and knowledge platform with 1M+ active users across 25 languages, built on a microservices architecture.",
     ownership: [
-      "First QA hire: wrote the product's first test plans, test cases and QA documentation (STP, STD)",
+      "Wrote test plans, test cases and QA documentation (STP, STD)",
       "Set the bug reporting format: reproduction steps, severity, expected versus actual",
     ],
     impact: [
