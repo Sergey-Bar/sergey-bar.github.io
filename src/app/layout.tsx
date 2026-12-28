@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     title: site.title,
     description: site.description,
     // Static asset: GitHub Pages has no image optimisation server (§3.1).
-    images: [{ url: images.og, width: 1200, height: 630, alt: site.title }],
+    images: [{ url: images.og, width: 1402, height: 840, alt: site.title }],
   },
   twitter: {
     card: "summary_large_image",
