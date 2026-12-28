@@ -480,8 +480,8 @@
 /* The statement is the hero's second voice: set large and in ink, one sentence a line. */
 .hero-pitch {
   margin-top: 26px;
-  max-width: 22ch;
-  font-size: clamp(1.5rem, 3.2vw, 2.5rem);
+  /* The second sentence has to fit the column beside the portrait. */
+  font-size: clamp(1.5rem, 2.9vw, 2.25rem);
   font-weight: 550;
   letter-spacing: -0.03em;
   line-height: 1.18;
@@ -1711,7 +1711,8 @@
 @keyframes zoom { from { scale: 1.14; } }
 @keyframes recede { to { scale: 0.94; } }
 .stack { display: grid; gap: 16px; }
-.hero-pitch span span { display: inline-block; }
+.hero-pitch .line { display: block; }
+.hero-pitch .word { display: inline-block; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
@@ -1774,7 +1775,7 @@
   /* The opening screen hands over: under the name gliding into place, the
      statement arrives word by word, then the outcomes and the links. Once a
      session; the director marks the root for as long as it takes. */
-  :root[data-hero-in] :is(.hero-pitch span span, .hero-proof li, .hero-links, .hero-portrait) { animation: hero-in 620ms var(--ease-out) calc(280ms + var(--i, 0) * 32ms) both; }
+  :root[data-hero-in] :is(.hero-pitch .word, .hero-proof li, .hero-links, .hero-portrait) { animation: hero-in 620ms var(--ease-out) calc(280ms + var(--i, 0) * 32ms) both; }
   :root[data-hero-in] .hero-proof li { --i: 12; }
   :root[data-hero-in] .hero-proof li:nth-child(2) { --i: 14; }
   :root[data-hero-in] .hero-proof li:nth-child(3) { --i: 16; }

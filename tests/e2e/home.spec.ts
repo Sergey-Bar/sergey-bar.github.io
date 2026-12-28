@@ -490,6 +490,17 @@ test.describe("the ask bar", () => {
     expect(fit.right).toBeLessThanOrEqual(fit.viewport);
   });
 
+  test("the statement never leaves a word of one sentence on the other's line", async ({ page }) => {
+    await page.goto("/");
+    const lines = page.locator(".hero-pitch .line");
+    await expect(lines).toHaveCount(2);
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const [first, second] = await lines.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+      expect(second.top).toBeGreaterThanOrEqual(first.bottom);
+    }
+  });
+
   test("the slash key focuses the field and Escape leaves it", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard shortcuts are for devices with a keyboard");
     await page.goto("/");
