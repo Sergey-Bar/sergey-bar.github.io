@@ -161,6 +161,8 @@ export const credentials = {
     "Test Automation Foundations",
     "Getting Started with DevOps on AWS",
     "Introduction to Generative AI",
+    "Generative AI in Testing",
+    "Claude Academy: Introduction to evals",
   ],
   languages: [
     { name: "Hebrew", level: "Native" },

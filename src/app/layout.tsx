@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     title: site.title,
     description: site.description,
     // Static asset: GitHub Pages has no image optimisation server (§3.1).
-    images: [{ url: images.og, width: 1200, height: 630, alt: site.title }],
+    images: [{ url: images.og, width: 1402, height: 840, alt: site.title }],
   },
   twitter: {
     card: "summary_large_image",
@@ -54,11 +54,11 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   icons: {
     icon: [
-      { url: "/favicon.svg?v=3", type: "image/svg+xml" },
-      { url: "/favicon-32.png?v=3", sizes: "32x32", type: "image/png" },
-      { url: "/icon-512.png?v=3", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.svg?v=4", type: "image/svg+xml" },
+      { url: "/favicon-32.png?v=4", sizes: "32x32", type: "image/png" },
+      { url: "/icon-512.png?v=4", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/apple-icon.png?v=3",
+    apple: "/apple-icon.png?v=4",
   },
 };
 

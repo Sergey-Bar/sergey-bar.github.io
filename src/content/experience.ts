@@ -93,15 +93,15 @@ export const roles: readonly Role[] = [
     company: "Enabley",
     role: "Junior QA Engineer",
     period: "2021–2022",
-    brief: "First QA hire on a training platform with 1M+ active users in 25 languages.",
+    brief: "Manual and REST API testing on a training platform with 1M+ active users in 25 languages.",
     scope:
       "An enterprise mobile-first training and knowledge platform with 1M+ active users across 25 languages, built on a microservices architecture.",
     ownership: [
-      "First QA hire: wrote the product's first test plans, test cases and QA documentation (STP, STD)",
+      "Wrote test plans, test cases and QA documentation (STP, STD)",
       "Set the bug reporting format: reproduction steps, severity, expected versus actual",
     ],
     impact: [
-      "Validated REST APIs with Postman and tested GraphQL queries for data accuracy across the full stack",
+      "Validated REST APIs with Postman for data accuracy across the full stack",
       "Executed manual functional, regression and exploratory testing to full requirement coverage across web and mobile-first clients",
       "Bug reporting carried structured reproduction steps and severity classification, which is what made cross-team triage fast",
     ],

@@ -8,12 +8,14 @@
 
 export const site = {
   name: "Sergey Bar",
-  role: "QA Tech Lead & AI Automation Engineer",
+  role: "Senior QA Engineer · Test Automation & AI",
+  stack: "Playwright · TypeScript · Python · CI/CD | Defense & Security",
   domain: "https://sergey-bar.github.io",
-  title: "Sergey Bar · QA Tech Lead & AI Automation Engineer",
+  title:
+    "Sergey Bar · Senior QA Engineer · Test Automation & AI | Playwright · TypeScript · Python · CI/CD | Defense & Security",
   // Under 160 characters, so a search result shows all of it.
   description:
-    "QA Tech Lead & AI Automation Engineer. 5+ years in defence, semiconductor and enterprise security: test frameworks from zero in TypeScript and Python.",
+    "Senior QA Engineer, test automation and AI. 5+ years in defense, semiconductor and enterprise security: test frameworks from zero in TypeScript and Python.",
   locale: "en_US",
   location: "Israel",
 } as const;

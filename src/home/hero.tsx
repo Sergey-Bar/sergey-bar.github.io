@@ -24,6 +24,7 @@ export function Hero() {
       <div className="hero-text">
         <h1 className="hero-name">{site.name}</h1>
         <p className="hero-role">{site.role}</p>
+        <p className="hero-stack">{site.stack}</p>
         <p className="hero-pitch">{hero.positioning}</p>
       </div>
       {/* The pitch, backed at once: three outcomes read from the record. */}

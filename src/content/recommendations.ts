@@ -1,4 +1,5 @@
-/** Transcribed from the four LinkedIn screenshots supplied by Sergey.
+/** Transcribed from LinkedIn: four screenshots supplied by Sergey, and one
+ * added from the profile page (Chen Vaissman).
  * Roles are the labels shown in those screenshots, not independently verified current titles.
  * For truncated recommendations, only complete visible sentences are included.
  *
@@ -82,7 +83,7 @@ export const recommendations: readonly Recommendation[] = [
     quote: "As Sergey's commanding officer in the IDF reserves, I've had the privilege of seeing his exceptional qualities firsthand. Sergey has consistently demonstrated outstanding leadership, dedication, and problem-solving abilities under pressure. His strong work ethic and teamwork skills have made him an invaluable member of my unit.\nI highly recommend Sergey for any role he pursues—any organization would be lucky to have him.",
   },
   {
-    name: "Yair Schef",
+    name: "Yair Sherf",
     role: "R&D Team Leader",
     date: "August 28, 2024",
     relationship: "Worked on the same team",
@@ -116,5 +117,12 @@ export const recommendations: readonly Recommendation[] = [
     relationship: "Worked on the same team",
     quote: "I am pleased to recommend Sergey for the position of Quality Assurance Specialist. Sergey has been an invaluable member of our team at FLIR for the last few years, consistently demonstrating exceptional QA skills and a keen eye for detail.\n\nSergey excels in identifying and resolving issues efficiently, and their proficiency with various testing tools has greatly contributed to our project’s success.",
     excerpt: true,
+  },
+  {
+    name: "Chen Vaissman",
+    role: "Project Manager",
+    date: "September 8, 2024",
+    relationship: "Worked on the same team",
+    quote: "I highly recommend Sergey as a professional QA lead",
   },
 ];

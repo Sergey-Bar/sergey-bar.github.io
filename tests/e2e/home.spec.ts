@@ -72,7 +72,8 @@ test.describe("one screen", () => {
   test("holds the person, the ways to reach them and every topic", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1, name: "Sergey Bar" })).toBeInViewport();
-    await expect(page.locator(".hero-role")).toHaveText("QA Tech Lead & AI Automation Engineer");
+    await expect(page.locator(".hero-role")).toHaveText("Senior QA Engineer · Test Automation & AI");
+    await expect(page.locator(".hero-stack")).toHaveText("Playwright · TypeScript · Python · CI/CD | Defense & Security");
     await expect(page.getByRole("img", { name: "Sergey Bar" })).toBeInViewport();
     const links = page.locator(".hero-links a");
     // Icons alone: the name is for assistive technology and the tooltip.
@@ -257,7 +258,7 @@ test.describe("the sheets", () => {
     await page.goto("/#experience");
     await expect(page.locator("details")).toHaveCount(0);
     await expect(sheet(page, "experience").locator(".card")).toHaveCount(4);
-    await expect(sheet(page, "recommendations").locator(".recommendation-card")).toHaveCount(14);
+    await expect(sheet(page, "recommendations").locator(".recommendation-card")).toHaveCount(15);
     await expect(sheet(page, "projects").locator(".card-title")).toHaveText(["Mjolnir", "Lupin", "Penny"]);
     await expect(sheet(page, "cases").locator(".card-title")).toHaveText([
       "Quality from zero on a security-critical platform",

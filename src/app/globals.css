@@ -444,7 +444,7 @@
   background-clip: text;
   color: transparent;
 }
-.hero-pitch, .hero-proof { display: none; }
+.hero-stack, .hero-pitch, .hero-proof { display: none; }
 .hero-links { grid-area: links; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; }
 .hero-links .action { width: 100%; padding: 0; }
 .action svg { flex-shrink: 0; }
@@ -502,7 +502,8 @@
   .hero-portrait { width: 84px; }
   .hero-name { font-size: 2rem; }
   .hero-role { margin-top: 2px; font-size: 15px; }
-  .hero-pitch { display: block; margin-top: 3px; font-size: 14.5px; font-weight: 500; line-height: 1.35; }
+  .hero-stack { display: block; font-size: 12.5px; line-height: 1.4; color: var(--color-muted); }
+  .hero-pitch { display: block; margin-top: 2px; font-size: 14.5px; font-weight: 500; line-height: 1.35; }
   .hero-links { display: flex; }
   .hero-links .action { width: 44px; }
   .hero-proof { grid-area: proof; margin-top: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; list-style: none; }

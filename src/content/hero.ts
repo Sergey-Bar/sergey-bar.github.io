@@ -18,7 +18,7 @@ export const images = {
   /** 900px with the dark ground in the file, for whatever draws it off the page:
    * search engines and the social preview generator. */
   photo: "/portrait.webp?v=20261224",
-  og: "/og.png?v=20261224d",
+  og: "/og.jpg?v=20261228b",
 } as const;
 
 export const hero = {

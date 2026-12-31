@@ -1,6 +1,6 @@
 # sergey-bar.github.io
 
-Personal site for Sergey Bar, QA Tech Lead & AI Automation Engineer.
+Personal site for Sergey Bar, Senior QA Engineer, Test Automation & AI.
 Static export, GitHub Pages, no analytics, no CV file; the CV is sent on request by email or on LinkedIn.
 
 One page: `/`, the whole record on one screen, plus the 404. LinkedIn is the
@@ -197,11 +197,11 @@ current without a push.
 
 ## Static assets
 
-`public/og.png`, `public/icon-512.png`, `public/apple-icon.png` and
-`public/favicon-32.png` are committed binaries. GitHub Pages has no image
-optimisation or generation runtime, so the OG image is a static 1200×630 PNG by
-necessity; `python scripts/og-image.py` regenerates it on the site's theme from
-the portrait and the content modules (Pillow, Windows system fonts).
+`public/favicon.svg` is the one source of the icon; `scripts/icons.mjs` renders
+`favicon-32.png`, `icon-512.png` and `apple-icon.png` from it on every build.
+`public/og.jpg` is the link preview: a committed 1402x840 screenshot of a light
+card, centred so that a 1.91:1 crop keeps all of it. `scripts/og-image.py`
+still draws the older dark card and is no longer used by the site.
 `public/portrait-480.webp` (25KB) is what the page shows: the hero draws the
 portrait at most 232px wide, 464 on a 2x screen. It is the profile photo cut out
 of its background, so one file serves both themes: `.portrait-disc` and
@@ -209,7 +209,7 @@ of its background, so one file serves both themes: `.portrait-disc` and
 the light page and a deep blue on the dark. `public/portrait.webp` (900px) is
 the same crop with the dark ground in the file; the social preview generator and
 the JSON-LD read that one, since neither can draw a ground. The crop lives in
-the files, not in CSS, so nothing is scaled up on screen. `public/favicon.svg` is the vector form of the same mark.
+the files, not in CSS, so nothing is scaled up on screen.
 
 There is deliberately no `src/app/favicon.ico`: Next emits that convention file
 ahead of the explicit `metadata.icons` list, so a leftover one silently wins the
@@ -278,9 +278,8 @@ earlier chat design that this page replaced.
 
 ## LinkedIn recommendations
 
-`src/content/recommendations.ts` transcribes 14 recommendations from four
+`src/content/recommendations.ts` transcribes 15 recommendations, 14 from four
 user-supplied LinkedIn screenshots. Titles are the labels shown in those images.
 Pavel Kagansky, Roey Alon and Omer Fefer have excerpt flags: only complete
 visible sentences are included, with no reconstruction of text behind More.
-The home page features three recommendations and a native disclosure for the
-remaining eleven. Initials are decorative; no third-party portraits are generated.
+A tile quotes two of them, and its sheet holds all fifteen. Initials are decorative; no third-party portraits are generated.
