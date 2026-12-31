@@ -84,30 +84,6 @@ export function MotionDirector() {
   }, [enabled, pathname]);
 
   /**
-   * The featured recommendations stack as a deck (`.stack` in the stylesheet),
-   * but only while every card fits between the top and the ask bar: a card
-   * that sticks taller than the room it has would hide its own end.
-   */
-  useEffect(() => {
-    const stack = document.querySelector<HTMLElement>(".stack");
-    if (!stack || !enabled) return;
-    const cards = Array.from(stack.children) as HTMLElement[];
-    const fit = () => {
-      const bar = document.querySelector<HTMLElement>(".composer")?.offsetHeight ?? 0;
-      const room = window.innerHeight - bar - 120;
-      stack.toggleAttribute("data-stack", cards.every((card) => card.offsetHeight <= room));
-    };
-    const observer = new ResizeObserver(fit);
-    cards.forEach((card) => observer.observe(card));
-    window.addEventListener("resize", fit);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", fit);
-      stack.removeAttribute("data-stack");
-    };
-  }, [enabled, pathname]);
-
-  /**
    * A soft light that follows a fine pointer across the page. It is one
    * pre-painted radial inside the fixed background, moved on the compositor
    * from window-level pointer events, so it cannot be left behind by a

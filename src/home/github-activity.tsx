@@ -24,24 +24,31 @@ const contributions = activity.contributions.toLocaleString("en-US");
  * are drawn by `npm run stats:sync` into a file of their own, so a year of
  * squares weighs nothing in the page; the page only sets each week in its place.
  */
-export function GitHubActivity() {
+export function YearPlot() {
   const sheet = `/github-activity.svg?v=${activity.to}`;
+  return (
+    <svg
+      className="year-plot"
+      viewBox={`-72 ${activity.top - 4} ${activity.weeks * 10 + 74} ${(activity.weeks + 7) * 5 - activity.top + 4}`}
+      role="img"
+      aria-label={`Contributions a day, ${day(activity.from, true)} to ${day(activity.to, true)}: ${contributions} over ${activity.activeDays} active days, the most on ${day(activity.busiest.date)} with ${activity.busiest.count}.`}
+    >
+      <use href={`${sheet}#floor`} />
+      {Array.from({ length: activity.weeks }, (_, week) => (
+        <g key={week} transform={`matrix(1 -.5 0 1 ${week * 10} ${week * 5})`}>
+          <use href={`${sheet}#w${week}`} className="year-week" style={{ "--i": week } as React.CSSProperties} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** The year with its figures, and the languages. */
+export function GitHubActivity() {
   return (
     <>
       <figure className="year">
-        <svg
-          className="year-plot"
-          viewBox={`-72 ${activity.top - 4} ${activity.weeks * 10 + 74} ${(activity.weeks + 7) * 5 - activity.top + 4}`}
-          role="img"
-          aria-label={`Contributions a day, ${day(activity.from, true)} to ${day(activity.to, true)}: ${contributions} over ${activity.activeDays} active days, the most on ${day(activity.busiest.date)} with ${activity.busiest.count}.`}
-        >
-          <use href={`${sheet}#floor`} />
-          {Array.from({ length: activity.weeks }, (_, week) => (
-            <g key={week} transform={`matrix(1 -.5 0 1 ${week * 10} ${week * 5})`}>
-              <use href={`${sheet}#w${week}`} className="year-week" style={{ "--i": week } as React.CSSProperties} />
-            </g>
-          ))}
-        </svg>
+        <YearPlot />
         <dl className="year-figures">
           <div className="year-total">
             <dt>contributions in the last year</dt>

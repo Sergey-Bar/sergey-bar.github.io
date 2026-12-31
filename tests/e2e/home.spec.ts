@@ -2,35 +2,20 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * The home page, tested as a product: a document a reader takes in, with
- * contents beside it and an ask bar under it. Every spec runs against the
- * built static export.
+ * The home page, tested as a product: one screen with a tile a topic, and a
+ * sheet over it with the whole of each. Every spec runs against the built
+ * static export.
  */
 
-const SECTIONS = [
-  ["about", "About me"],
-  ["cases", "Case studies"],
-  ["projects", "Projects"],
+const TOPICS = [
   ["experience", "Experience"],
+  ["cases", "Case studies"],
   ["recommendations", "Recommendations"],
+  ["about", "About me"],
+  ["projects", "Projects"],
   ["toolbox", "Toolbox"],
-  ["contact", "Contact"],
-  ["fun", "Something fun"],
+  ["github", "GitHub"],
 ] as const;
-
-/**
- * The opening screen shows once per browser session. Every spec but the ones
- * about it starts as a visitor who has already seen it.
- */
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    try {
-      sessionStorage.setItem("booted", "1");
-    } catch {
-      /* A page without storage simply sees the screen. */
-    }
-  });
-});
 
 async function expectAxeClean(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -39,52 +24,88 @@ async function expectAxeClean(page: Page) {
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 }
 
-const heading = (page: Page, id: string) => page.locator(`#${id}-heading`);
-const field = (page: Page) => page.getByRole("textbox", { name: "Ask about my work" });
+const details = (page: Page, label: string) => page.getByRole("button", { name: `Details: ${label}`, exact: true });
+const sheet = (page: Page, id: string) => page.locator(`#${id}`);
 
-async function ask(page: Page, text: string) {
-  await field(page).fill(text);
-  await field(page).press("Enter");
-}
+test.describe("one screen", () => {
+  test("nothing scrolls and nothing is cut, at the sizes people use", async ({ page, isMobile }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const sizes = isMobile
+      ? [[360, 640], [375, 667], [390, 664], [412, 839]]
+      : [[768, 1024], [1024, 768], [1280, 640], [1366, 650], [1440, 780], [1440, 900], [1536, 730], [1920, 950], [2560, 1300]];
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const problems = await page.evaluate(() => {
+        const root = document.documentElement;
+        const out: string[] = [];
+        if (root.scrollHeight > innerHeight) out.push(`scrolls down ${root.scrollHeight - innerHeight}px`);
+        if (root.scrollWidth > innerWidth) out.push(`scrolls sideways ${root.scrollWidth - innerWidth}px`);
+        for (const tile of document.querySelectorAll(".tile")) {
+          const box = tile.getBoundingClientRect();
+          for (const el of tile.querySelectorAll(".tile-head *, .tile-brief, .tile-body *")) {
+            if (el.closest("svg") || !el.checkVisibility()) continue;
+            const inner = el.getBoundingClientRect();
+            if (inner.right > box.right || inner.bottom > box.bottom || inner.left < box.left || inner.top < box.top) {
+              out.push(`"${el.textContent?.slice(0, 30)}" leaves ${tile.className}`);
+            }
+            if (getComputedStyle(el).overflow !== "visible" && el.scrollWidth > el.clientWidth + 1) out.push(`"${el.textContent?.slice(0, 30)}" is cut`);
+          }
+        }
+        return out;
+      });
+      expect(problems, `at ${width}x${height}`).toEqual([]);
+    }
+  });
 
-/** Opens the contents the way the layout offers them: beside the page, or in the drawer. */
-async function contents(page: Page) {
-  const menu = page.getByRole("button", { name: "Contents", exact: true });
-  if (await menu.isVisible()) await menu.click();
-  return page.getByRole("navigation", { name: "Contents" });
-}
+  test("where it cannot fit, the page scrolls instead of cutting: a small phone, larger text, a phone on its side", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("text", "1"));
+    for (const [width, height] of [[320, 568], [844, 390]]) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await details(page, "GitHub").scrollIntoViewIfNeeded();
+      await expect(details(page, "GitHub")).toBeInViewport({ ratio: 1 });
+    }
+  });
 
-test.describe("the first screen", () => {
-  test("is the person, the role and the ways to reach them, with nothing to wait for", async ({ page }) => {
+  test("holds the person, the ways to reach them and every topic", async ({ page }) => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1, name: "Sergey Bar" })).toBeInViewport();
     await expect(page.locator(".hero-role")).toHaveText("Senior QA Engineer · Test Automation & AI");
     await expect(page.locator(".hero-stack")).toHaveText("Playwright · TypeScript · Python · CI/CD | Defense & Security");
     await expect(page.getByRole("img", { name: "Sergey Bar" })).toBeInViewport();
-    // The pitch is backed on the first screen: three outcomes, each a figure and what it counts.
-    const proof = page.locator(".hero-proof li");
-    await expect(proof).toHaveCount(3);
-    await expect(proof.first()).toHaveText(/^4\s*major releases shipped with zero critical production defects$/);
-    for (let i = 0; i < 3; i++) await expect(proof.nth(i)).toBeInViewport();
-    // Three minimal links to reach the person, in view on the first screen, and no CV button.
     const links = page.locator(".hero-links a");
-    await expect(links).toHaveText(["LinkedIn", "Email", "GitHub"]);
-    for (let i = 0; i < 3; i++) await expect(links.nth(i)).toBeInViewport();
+    // Icons alone: the name is for assistive technology and the tooltip.
+    await expect(links).toHaveText(["", "", ""]);
+    for (const [i, name] of ["LinkedIn", "Email", "GitHub"].entries()) await expect(links.nth(i)).toHaveAccessibleName(name);
     await expect(links.nth(0)).toHaveAttribute("href", /linkedin\.com\/in\//);
     await expect(links.nth(1)).toHaveAttribute("href", /^mailto:[^?]+$/);
     await expect(links.nth(2)).toHaveAttribute("href", /github\.com\//);
-    await expect(page.locator(".hero").getByText(/CV/)).toHaveCount(0);
-    // Nothing to sit through, and no job-board badge.
-    await expect(page.locator(".boot")).toBeHidden();
-    await expect(page.getByText("Open to work")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText(TOPICS.map(([, label]) => label));
+    for (const [, label] of TOPICS) await expect(details(page, label)).toBeInViewport();
   });
 
-  test("the page is one document: one h1, then every section as an h2, in order", async ({ page }) => {
+  test("on a desktop shows the outcomes, every role and every project", async ({ page, isMobile }) => {
+    test.skip(isMobile, "a phone shows one line a topic");
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    const titles = await page.getByRole("heading", { level: 2 }).allTextContents();
-    expect(titles).toEqual(SECTIONS.map(([, label]) => label));
-    for (const [id] of SECTIONS) await expect(page.locator(`#${id}`)).toBeVisible();
+    await expect(page.locator(".hero-proof li")).toHaveCount(3);
+    await expect(page.locator(".hero-proof li").first()).toHaveText(/^4\s*major releases shipped with zero critical production defects$/);
+    await expect(page.locator(".roles h3")).toHaveText(["Israeli Air Force", "Nova Ltd.", "Teledyne FLIR", "Enabley"]);
+    for (const text of ["Mjolnir", "Lupin", "Penny"]) await expect(page.locator(".tile-projects .rows h3", { hasText: text })).toBeInViewport();
+    const marks = page.locator(".role-logo img");
+    await expect(marks).toHaveCount(4);
+    for (let i = 0; i < 4; i++) await expect(marks.nth(i)).toBeVisible();
+  });
+
+  test("has no menu at the side and no bar at the foot", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("button", { name: "Contents" })).toHaveCount(0);
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+    const floating = await page.evaluate(
+      () => Array.from(document.querySelectorAll("main, main *")).filter((el) => el.checkVisibility() && getComputedStyle(el).position === "fixed").length,
+    );
+    expect(floating).toBe(0);
   });
 
   test("passes the accessibility audit", async ({ page }) => {
@@ -92,556 +113,20 @@ test.describe("the first screen", () => {
     await expectAxeClean(page);
   });
 
-  test("has no horizontal overflow, down to 320px", async ({ page }) => {
-    for (const width of [320, 390]) {
-      await page.setViewportSize({ width, height: 800 });
-      await page.goto("/");
-      for (const [id] of SECTIONS) {
-        await page.locator(`#${id}`).scrollIntoViewIfNeeded();
-        const overflow = await page.evaluate(
-          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-        );
-        expect(overflow, `${id} at ${width}px`).toBe(false);
-      }
-    }
-  });
-});
-
-test.describe("the opening screen", () => {
-  test("shows once a session, hands over to the hero by itself, and is gone on the next load", async ({ context }) => {
-    const page = await context.newPage();
-    // The page's own timers wait for the test, so the handover happens when the test says.
-    // Installed alone the clock still runs, and on a busy machine the screen could lift before
-    // the checks below had looked at it: it is paused before the page loads.
-    await page.clock.install();
-    await page.clock.pauseAt(Date.now() + 1_000);
-    // The screen also lifts by a CSS delay the clock cannot hold (3.2s, for a page without
-    // JavaScript), so the checks start at the first byte and not after the whole page has loaded.
-    await page.goto("/", { waitUntil: "commit" });
-    const boot = page.locator(".boot");
-    await expect(boot).toBeVisible();
-    await expect(boot.locator(".boot-title")).toHaveText("Sergey Bar");
-    // The page is already there underneath, its own name waiting for the handover.
-    await expect(page.getByRole("heading", { level: 1, name: "Sergey Bar", includeHidden: true })).toBeAttached();
-    await expect(page.locator(".hero-name")).toHaveCSS("visibility", "hidden");
-    // The page's timer starts when it hydrates, which can be after any fixed jump of the clock, so
-    // the clock advances in steps until the handover has begun. The steps stay shorter than the
-    // handover itself (820ms): the default retry backs off to a second and can step right over it.
-    await expect(async () => {
-      await page.clock.runFor(300);
-      await expect(page.locator("html")).toHaveAttribute("data-boot", /handover|lifting/, { timeout: 100 });
-    }).toPass({ timeout: 10_000, intervals: [100] });
-    await page.clock.runFor(1_000);
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
-    await expect(boot).toBeHidden();
-    await expect(page.locator(".hero-name")).toHaveCSS("visibility", "visible");
-    await page.reload();
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
-    await expect(boot).toBeHidden();
-  });
-
-  test("a key lifts it at once", async ({ context }) => {
-    const page = await context.newPage();
-    await page.goto("/");
-    await expect(page.locator(".boot")).toBeVisible();
-    // The listener exists once the page has hydrated, which can be after the first key; press until it takes.
-    await expect(async () => {
-      await page.keyboard.press("ArrowDown");
-      await expect(page.locator("html")).not.toHaveAttribute("data-boot", "", { timeout: 300 });
-    }).toPass({ timeout: 8_000 });
-    await expect(page.locator(".boot")).toBeHidden({ timeout: 2_000 });
-  });
-
-  test("never shows when the system asks for reduced motion", async ({ browser }) => {
-    const context = await browser.newContext({ reducedMotion: "reduce" });
-    const page = await context.newPage();
-    await page.goto("http://localhost:4173/");
-    await expect(page.locator("html")).not.toHaveAttribute("data-boot");
-    await expect(page.locator(".boot")).toBeHidden();
-    await context.close();
-  });
-});
-
-test.describe("without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
-
-  test("the whole record is there and the contents still jump", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(SECTIONS.length);
-    await expect(page.locator(".composer")).toBeHidden();
-    await expect(page.getByRole("button", { name: "Contents", exact: true })).toBeHidden();
-  });
-});
-
-test.describe("projects", () => {
-  test("lead with a few words; the rest opens on request", async ({ page }) => {
-    await page.goto("/#projects");
-    const card = page.locator("#projects .card").first();
-    await expect(card.locator(".card-title")).toHaveText("Mjolnir");
-    await expect(card.locator(".card-stat-value")).toBeVisible();
-    await expect(card.getByRole("link", { name: "Open on GitHub" })).toBeVisible();
-    const detail = card.locator(".more");
-    await expect(detail).not.toHaveAttribute("open");
-    await expect(card.locator(".facts")).toBeHidden();
-    await detail.locator("summary").click();
-    await expect(card.locator(".facts")).toBeVisible();
-  });
-});
-
-test.describe("the public record", () => {
-  test("GitHub's own figures close the projects, each a number, with the day they were counted", async ({ page }) => {
-    await page.goto("/#projects");
-    const card = page.locator("#projects .card").last();
-    await expect(card.locator(".card-title")).toHaveText("GitHub, measured");
-    await expect(card.locator(".card-eyebrow")).toHaveText(/^counted by GitHub on \d{1,2} \w{3} \d{4}$/);
-    await expect(card.locator(".metric")).toHaveCount(6);
-    for (const figure of await card.locator(".metric .sr-only + dd .sr-only").allTextContents()) expect(figure).toMatch(/^\d+$/);
-    await expect(card.getByRole("link", { name: "Open my GitHub profile" })).toHaveAttribute("href", /github\.com\//);
-    // The merged pull requests are shown as what they changed, each a link to the pull request itself.
-    const pulls = card.locator("h4 + ul a");
-    expect(await pulls.count()).toBeGreaterThan(0);
-    for (const href of await pulls.evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
-      expect(href).toMatch(/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+$/);
-    }
-  });
-
-  test("the year on GitHub is drawn whole: every week the page places is in the file, and the floor under them", async ({ page }) => {
-    await page.goto("/#projects");
-    const plot = page.locator(".year-plot");
-    await expect(plot).toHaveAttribute("aria-label", /^Contributions a day, .+: [\d,]+ over \d+ active days/);
-    const hrefs = await plot.locator("use").evaluateAll((uses) => uses.map((use) => use.getAttribute("href")!));
-    expect(hrefs.length).toBeGreaterThanOrEqual(53);
-    const file = await (await page.request.get(hrefs[0].split("#")[0])).text();
-    for (const href of hrefs) expect(file).toContain(`<g id="${href.split("#")[1]}">`);
-    expect(file).not.toMatch(/NaN|undefined/);
-  });
-
-  test("every toolbox group shown has its own glyph", async ({ page }) => {
-    await page.goto("/#toolbox");
-    const groups = page.locator("#toolbox h3");
-    await expect(groups).toHaveCount(6);
-    await expect(page.locator("#toolbox h3 svg")).toHaveCount(6);
-  });
-
-  test("a tool with a brand mark shows it, and the sprite holds every mark the page asks for", async ({ page }) => {
-    await page.goto("/#toolbox");
-    const hrefs = await page
-      .locator("#toolbox li svg use")
-      .evaluateAll((uses) => uses.map((use) => use.getAttribute("href") ?? ""));
-    expect(hrefs.length).toBeGreaterThan(10);
-    const sprite = await (await page.request.get("/tool-logos.svg")).text();
-    for (const href of hrefs) expect(sprite).toContain(`<symbol id="${href.split("#")[1]}"`);
-    // The marks that are images load only near the screen, so each file is asked for by name.
-    const images = await page
-      .locator("#toolbox li img")
-      .evaluateAll((marks) => marks.map((mark) => mark.getAttribute("src") ?? ""));
-    expect(images.length).toBeGreaterThan(0);
-    for (const src of images) expect((await page.request.get(src)).ok(), src).toBe(true);
-  });
-});
-
-test.describe("contents", () => {
-  test("the person sits at the foot of the menu as a first name and a plan, with no title and no pause control", async ({ page, isMobile }) => {
-    await page.goto("/");
-    if (isMobile) await page.getByRole("button", { name: "Contents", exact: true }).click();
-    const foot = page.locator(".sidebar .side-foot");
-    await expect(foot).toBeVisible();
-    await expect(foot).toHaveText("SergeyUltra");
-    await expect(foot.locator(".avatar")).toBeVisible();
-    // The foot is the lowest thing in the menu, and the menu has no head with the name.
-    const lowest = await page.evaluate(() => {
-      const foot = document.querySelector(".sidebar .side-foot")!.getBoundingClientRect().bottom;
-      return Array.from(document.querySelectorAll(".sidebar a, .sidebar nav, .sidebar .side-label"))
-        .every((el) => el.getBoundingClientRect().bottom <= foot);
-    });
-    expect(lowest).toBe(true);
-    await expect(page.locator(".sidebar").getByText("QA Tech Lead")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /pause motion|resume motion/i })).toHaveCount(0);
-  });
-
-  test("the contents button is on the left, and the menu opens from the left", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "the drawer is the narrow layout");
-    await page.goto("/");
-    const menu = page.getByRole("button", { name: "Contents", exact: true });
-    const box = await menu.boundingBox();
-    expect(box!.x + box!.width / 2).toBeLessThan((page.viewportSize()!.width) / 2);
-    await menu.click();
-    await expect(page.locator(".sidebar")).toBeVisible();
-    await expect.poll(() => page.locator(".sidebar").evaluate((el) => Math.round(el.getBoundingClientRect().left))).toBe(0);
-  });
-
-  test("list every section, numbered, and mark the one in view", async ({ page }) => {
-    await page.goto("/");
-    const nav = await contents(page);
-    const links = nav.getByRole("link");
-    await expect(links).toHaveCount(SECTIONS.length);
-    await expect(links.first()).toContainText("01");
-    await links.filter({ hasText: "Experience" }).click();
-    await expect(page).toHaveURL(/#experience$/);
-    await expect(heading(page, "experience")).toBeInViewport();
-    await expect(page.locator('.side-item[aria-current="location"]')).toContainText("Experience");
-  });
-
-  test("on a phone they are a drawer that closes on a jump and on Escape", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "the drawer is the narrow layout");
-    await page.goto("/");
-    const menu = page.getByRole("button", { name: "Contents", exact: true });
-    await menu.click();
-    await expect(page.locator(".sidebar")).toBeVisible();
-    await expect(page.locator(".side-close")).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(page.locator(".sidebar")).toBeHidden();
-    await expect(menu).toBeFocused();
-    await menu.click();
-    await page.getByRole("navigation", { name: "Contents" }).getByRole("link", { name: /Toolbox/ }).click();
-    await expect(page.locator(".sidebar")).toBeHidden();
-    await expect(heading(page, "toolbox")).toBeInViewport();
-    // The bar at the top names the section in view.
-    await expect(page.locator(".topline-section")).toHaveText("Toolbox");
-  });
-
-  test("Back walks the sections visited before it leaves the page", async ({ page }) => {
-    await page.goto("/");
-    let nav = await contents(page);
-    await nav.getByRole("link", { name: /Projects/ }).click();
-    await expect(heading(page, "projects")).toBeInViewport();
-    nav = await contents(page);
-    await nav.getByRole("link", { name: /Contact/ }).click();
-    await expect(page).toHaveURL(/#contact$/);
-    await page.goBack();
-    await expect(page).toHaveURL(/#projects$/);
-    await expect(heading(page, "projects")).toBeInViewport();
-    await page.goBack();
-    await expect(page).toHaveURL(/localhost:\d+\/$/);
-  });
-
-  test("an old anchor lands on its section under the section's own address", async ({ page }) => {
-    await page.goto("/#case-studies");
-    await expect(page).toHaveURL(/\/#cases$/);
-    await expect(heading(page, "cases")).toBeInViewport();
-    await page.goto("/?topic=toolbox");
-    await expect(page).toHaveURL(/\/#toolbox$/);
-    await expect(heading(page, "toolbox")).toBeInViewport();
-  });
-});
-
-test.describe("the ask bar", () => {
-  test("its topics follow the layout until the visitor chooses, then stay as chosen", async ({ page, isMobile }) => {
-    await page.goto("/");
-    const chips = page.locator(".composer-topics .chip[data-topic]");
-    await expect(chips).toHaveCount(SECTIONS.length);
-    await expect(page.locator(".composer-status")).toContainText("Auto");
-    const plus = page.getByRole("button", { name: "Topics", exact: true });
-    await expect(plus).toHaveAttribute("aria-expanded", isMobile ? "true" : "false");
-    await expect(plus).not.toHaveAttribute("aria-pressed");
-    await expect(page.locator(".composer-model")).toHaveText(/Opus 5\.5\s*Max/);
-    if (isMobile) {
-      // A phone has no sidebar: the topics are the way round the page.
-      await expect(chips.last()).toBeVisible();
-    } else {
-      // Beside the sidebar, which lists every section, they start put away.
-      await expect(chips.last()).toBeHidden();
-      await page.getByRole("button", { name: "Topics", exact: true }).click();
-      await expect(chips.last()).toBeVisible();
-    }
-    await expect(page.locator(".composer .chip-route")).toHaveCount(3);
-    await chips.filter({ hasText: /Projects/ }).click();
-    await expect(heading(page, "projects")).toBeInViewport();
-    await expect(chips.last()).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(chips.last()).toBeVisible();
-    await page.getByRole("button", { name: "Topics", exact: true }).click();
-    await expect(chips.last()).toBeHidden();
-    await ask(page, "how do I reach you");
-    await expect(heading(page, "contact")).toBeInViewport();
-    await expect(chips.last()).toBeHidden();
-    await page.getByRole("button", { name: "Topics", exact: true }).click();
-    await expect(chips.last()).toBeVisible();
-  });
-
-  test("on a phone the topics row pulls in as sections are passed, and comes back on the way up", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "the single-row topics are the phone layout");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    const items = page.locator(".composer-topics > .chips:first-child > li");
-    await expect(items).toHaveCount(SECTIONS.length);
-    // At the top nothing has been passed.
-    for (let i = 0; i < SECTIONS.length; i++) await expect(items.nth(i)).toBeVisible();
-    // The third section, whichever it is: the row follows the page's order, not a name.
-    await page.evaluate((id) => {
-      document.documentElement.style.scrollBehavior = "auto";
-      document.getElementById(id)!.scrollIntoView();
-    }, SECTIONS[2][0]);
-    // The first two sections are behind the reader: folded away and out of the tab order.
-    await expect(items.nth(0)).toBeHidden();
-    await expect(items.nth(1)).toBeHidden();
-    // The section in view leads the row, and what is ahead follows.
-    await expect(items.nth(2)).toBeVisible();
-    await expect(items.nth(2).locator(".chip")).toHaveAttribute("data-current", "");
-    await expect(items.nth(3)).toBeVisible();
-    const leading = await items.nth(2).evaluate((li) => Math.round(li.getBoundingClientRect().left));
-    expect(leading).toBeLessThan(40);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(items.nth(0)).toBeVisible();
-    await expect(items.nth(1)).toBeVisible();
-  });
-
-  test("the plan beside the name is plain: no animation, no gradient, a dot between", async ({ page, isMobile }) => {
-    await page.goto("/");
-    if (isMobile) await page.getByRole("button", { name: "Contents", exact: true }).click();
-    const plan = page.locator(".side-foot .side-plan");
-    await expect(plan).toHaveText("Ultra");
-    const look = await plan.evaluate((el) => {
-      const cs = getComputedStyle(el);
-      return { animation: cs.animationName, backgroundImage: cs.backgroundImage, dot: getComputedStyle(el, "::before").content };
-    });
-    expect(look.animation).toBe("none");
-    expect(look.backgroundImage).toBe("none");
-    expect(look.dot).toContain("·");
-  });
-
-  test("previews the section a question would go to while it is typed", async ({ page }) => {
-    await page.goto("/");
-    await field(page).fill("tell me about your projects");
-    await expect(page.locator(".composer-panel")).toHaveAttribute("data-match", "projects");
-  });
-
-  test("a question takes the reader to the section that answers it", async ({ page }) => {
-    await page.goto("/");
-    await ask(page, "where did you work before?");
-    await expect(page).toHaveURL(/#experience$/);
-    await expect(heading(page, "experience")).toBeInViewport();
-    const reply = page.locator(".ask-reply-card");
-    await expect(reply).toContainText("where did you work before?");
-    await expect(reply).toContainText("Showing Experience");
-  });
-
-  const routes: [string, string][] = [
-    ["Do you know Java?", "toolbox"],
-    ["Postman", "toolbox"],
-    ["phone number", "contact"],
-    ["Can I get your CV?", "contact"],
-    ["where do you live", "about"],
-  ];
-  for (const [question, id] of routes) {
-    test(`"${question}" goes to ${id}`, async ({ page }) => {
-      await page.goto("/");
-      await ask(page, question);
-      await expect(page).toHaveURL(new RegExp(`#${id}$`));
-      await expect(heading(page, id)).toBeInViewport();
-    });
-  }
-
-  test("a tool's name is handed to the toolbox's own search", async ({ page }) => {
-    await page.goto("/");
-    await ask(page, "Do you know Java?");
-    await expect(page.locator('#toolbox input[type="search"]')).toHaveValue("java");
-    await expect(page.locator("#toolbox").getByText("Languages")).toBeVisible();
-    await expect(page.locator(".ask-reply-card")).toContainText("searched for “java”");
-  });
-
-  test("a tool the toolbox does not list is said so, not missed", async ({ page }) => {
-    await page.goto("/");
-    await ask(page, "Do you use Puppeteer?");
-    const reply = page.locator(".ask-reply-card");
-    await expect(reply).toContainText("Puppeteer is not in my toolbox.");
-    await expect(reply.locator('.chip[data-topic="toolbox"]')).toBeVisible();
-  });
-
-  test("a framework Mjolnir reads points to the project that reads it", async ({ page }) => {
-    await page.goto("/");
-    await ask(page, "Selenium");
-    const reply = page.locator(".ask-reply-card");
-    await expect(reply).toContainText("Mjolnir, my open-source scanner, does read Selenium suites");
-    await reply.locator('.chip[data-topic="projects"]').click();
-    await expect(heading(page, "projects")).toBeInViewport();
-    await expect(reply).toBeHidden();
-  });
-
-  test("answers a greeting, in English or in Hebrew", async ({ page }) => {
-    await page.goto("/");
-    await ask(page, "hello");
-    await expect(page.locator(".ask-reply-card")).toContainText("Ask about my work");
-    await ask(page, "שלום");
-    await expect(page.locator(".ask-reply-card")).toContainText("Ask about my work");
-  });
-
-  test("admits what it does not know, and stays accessible while it says so", async ({ page }) => {
-    await page.goto("/");
-    await ask(page, "what is the meaning of life");
-    const reply = page.locator(".ask-reply-card");
-    await expect(reply).toContainText("No section answers that one yet");
-    await expectAxeClean(page);
-    await reply.getByRole("button", { name: "Close the reply" }).click();
-    await expect(reply).toBeHidden();
-  });
-
-  test("a long word breaks inside the reply instead of running off the screen", async ({ page }) => {
-    await page.goto("/");
-    await ask(page, "x".repeat(140));
-    const question = page.locator(".ask-question");
-    await expect(question).toBeVisible();
-    const fit = await question.evaluate((el) => ({
-      inside: el.scrollWidth <= el.clientWidth,
-      right: el.getBoundingClientRect().right,
-      viewport: document.documentElement.clientWidth,
-    }));
-    expect(fit.inside).toBe(true);
-    expect(fit.right).toBeLessThanOrEqual(fit.viewport);
-  });
-
-  test("the statement never leaves a word of one sentence on the other's line", async ({ page }) => {
-    await page.goto("/");
-    const lines = page.locator(".hero-pitch .line");
-    await expect(lines).toHaveCount(2);
-    for (const width of [320, 390, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      const [first, second] = await lines.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
-      expect(second.top).toBeGreaterThanOrEqual(first.bottom);
-    }
-  });
-
-  test("the slash key focuses the field and Escape leaves it", async ({ page, isMobile }) => {
-    test.skip(isMobile, "keyboard shortcuts are for devices with a keyboard");
-    await page.goto("/");
-    await page.locator(".hero-pitch").click();
-    await page.keyboard.press("/");
-    await expect(field(page)).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(field(page)).not.toBeFocused();
-  });
-
-  test("a link reached by Tab is never hidden behind the ask bar", async ({ page, isMobile }) => {
-    test.skip(isMobile, "sequential focus is for devices with a keyboard");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/#projects");
-    await heading(page, "projects").click();
-    let checked = 0;
-    for (let i = 0; i < 12; i++) {
-      await page.keyboard.press("Tab");
-      const state = await page.evaluate(() => {
-        const el = document.activeElement as HTMLElement | null;
-        if (!el?.closest(".home-column")) return null;
-        const bar = document.querySelector(".composer-panel")!.getBoundingClientRect();
-        const box = el.getBoundingClientRect();
-        return { name: el.textContent?.trim().slice(0, 40), bottom: box.bottom, limit: bar.top };
+  test("higher contrast turns the glass solid", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("contrast", "1"));
+    await page.goto("/#about");
+    for (const surface of [".tile", ".sheet:popover-open"]) {
+      const alpha = await page.locator(surface).first().evaluate((el) => {
+        const context = document.createElement("canvas").getContext("2d")!;
+        context.fillStyle = getComputedStyle(el).backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        return context.getImageData(0, 0, 1, 1).data[3];
       });
-      if (!state) continue;
-      checked += 1;
-      expect(state.bottom, `"${state.name}" is under the ask bar`).toBeLessThanOrEqual(state.limit);
+      expect(alpha, surface).toBe(255);
     }
-    expect(checked).toBeGreaterThan(0);
-  });
-});
-
-test.describe("refreshing the page", () => {
-  /** Where the page is, every animation frame from the first, so a glide cannot hide between samples. */
-  const trace = (page: Page) =>
-    page.evaluate(() => {
-      const ys: number[] = [];
-      const tick = () => {
-        ys.push(Math.round(scrollY));
-        if (ys.length < 90) requestAnimationFrame(tick);
-      };
-      tick();
-      return new Promise<number[]>((resolve) => setTimeout(() => resolve(ys), 1600));
-    });
-
-  test("a reload with a section's hash returns to where the reader was, not to the section", async ({ page }) => {
-    await page.goto("/#projects");
-    await page.evaluate(() => {
-      document.documentElement.style.scrollBehavior = "auto";
-      scrollTo(0, 3000);
-    });
-    await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(3000);
-    await page.reload();
-    const ys = await trace(page);
-    // Held at the reader's position from the first frame to the last: no glide to the heading.
-    expect(new Set(ys.filter((y) => y > 0))).toEqual(new Set([3000]));
-    // The address keeps the section's name, put back once the page had settled.
-    await expect(page).toHaveURL(/#projects$/);
   });
 
-  test("a link to a section lands on it at once, and the page is smooth only afterwards", async ({ page }) => {
-    await page.goto("/#toolbox");
-    const target = await page.evaluate(() => Math.round(document.getElementById("toolbox")!.getBoundingClientRect().top + scrollY));
-    const ys = await trace(page);
-    // Never mid-way: the page is at the section, or still at the top, in every frame.
-    const settled = ys[ys.length - 1];
-    expect(settled).toBeGreaterThan(target - 200);
-    const steps = ys.slice(1).filter((y, i) => Math.abs(y - ys[i]) > 400);
-    expect(steps.length).toBeLessThanOrEqual(1);
-    await expect(page.locator("html")).toHaveAttribute("data-settled", "");
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior)).toBe("smooth");
-  });
-
-  test("a reload mid-page shows no empty ring", async ({ page, isMobile }) => {
-    test.skip(isMobile, "the sidebar stands beside the page on a wide screen");
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/");
-    await page.evaluate(() => {
-      document.documentElement.style.scrollBehavior = "auto";
-      scrollTo(0, 3000);
-    });
-    await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(3000);
-    await page.reload();
-    await expect(page.locator(".home")).toHaveAttribute("data-settled", "");
-    // Settled, the ring says where the page is.
-    await expect(page.locator(".context-ring")).toHaveCSS("opacity", "1");
-    expect(Number(await page.locator(".context-ring").getAttribute("data-read"))).toBeGreaterThan(10);
-  });
-});
-
-test.describe("something fun", () => {
-  test("the button opens the game, Escape closes it, and the page is as it was", async ({ page }) => {
-    await page.goto("/#fun");
-    await page.getByRole("button", { name: "Play", exact: true }).click();
-    const game = page.getByRole("dialog");
-    await expect(game).toBeVisible();
-    await expect(game.getByRole("button", { name: /sound/i })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(game).toBeHidden();
-    await expect(page.locator(".composer-panel")).toBeVisible();
-    await expect(page.locator("#fun")).toBeInViewport();
-  });
-});
-
-test.describe("content", () => {
-  test("case studies are the two cases; Mjolnir is told once, under Projects", async ({ page }) => {
-    await page.goto("/#cases");
-    await expect(page.locator("#cases .card-title")).toHaveText([
-      "Quality from zero on a security-critical platform",
-      "A memory leak root-caused on a $30M video platform",
-    ]);
-    await expect(page.locator("#cases").getByText(/green build means anything/)).toHaveCount(0);
-    await expect(page.locator("#cases").getByText("80/100")).toHaveCount(0);
-  });
-
-  test("the toolbox carries no note about generated code", async ({ page }) => {
-    await page.goto("/#toolbox");
-    await page.locator("#toolbox").getByRole("button", { name: /Explore all/ }).click();
-    await expect(page.locator("#toolbox").getByText(/Used to build and to review/)).toHaveCount(0);
-  });
-
-  test("the employers are the IAF emblem as drawn and white wordmarks for the dark ground", async ({ page }) => {
-    await page.goto("/");
-    const marks = page.locator(".employers img");
-    await expect(marks).toHaveCount(4);
-    const sources = await marks.evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src")));
-    expect(sources[0]).toBe("/logos/iaf-emblem.svg");
-    for (const src of sources.slice(1)) expect(src).toMatch(/-on-dark\.(svg|png)$/);
-    for (let i = 0; i < 4; i++) await expect(marks.nth(i)).toHaveJSProperty("complete", true);
-  });
-
-  test("something fun lists the game's nine tools and opens it from its own corner", async ({ page }) => {
-    await page.goto("/#fun");
-    await expect(page.locator("#fun .fun-tools li")).toHaveCount(9);
-    await expect(page.locator("#fun .card-title")).toHaveText("Wreck the release machine");
-    await expect(page.locator("#fun .fun-zone").getByRole("button", { name: "Play", exact: true })).toBeVisible();
-  });
-});
-
-test.describe("details", () => {
   test("the portrait is sized for where it is shown", async ({ page }) => {
     await page.goto("/");
     const portrait = page.locator(".portrait-img");
@@ -668,80 +153,142 @@ test.describe("details", () => {
       return context.getImageData(0, 0, 1, 1).data[3];
     });
     expect(cornerAlpha).toBe(0);
-    for (const selector of [".portrait-disc", ".avatar img"]) {
-      const ground = () => page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundImage);
-      await page.evaluate(() => delete document.documentElement.dataset.theme);
-      const light = await ground();
-      await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
-      expect(light).toContain("radial-gradient");
-      expect(await ground()).not.toBe(light);
+    const ground = () => page.locator(".portrait-disc").evaluate((el) => getComputedStyle(el).backgroundImage);
+    const light = await ground();
+    await page.evaluate(() => (document.documentElement.dataset.theme = "dark"));
+    expect(light).toContain("radial-gradient");
+    expect(await ground()).not.toBe(light);
+  });
+});
+
+test.describe("the year on GitHub", () => {
+  test("is drawn on the page itself, whole, with its total", async ({ page }) => {
+    await page.goto("/");
+    const plot = page.locator(".tile-github .tile-body .year-plot");
+    await expect(plot).toBeInViewport({ ratio: 1 });
+    const box = (await plot.boundingBox())!;
+    expect(box.height).toBeGreaterThan(80);
+    await expect(plot).toHaveAttribute("aria-label", /^Contributions a day, .+: [\d,]+ over \d+ active days/);
+    await expect(page.locator(".github-total")).toHaveText(/^[\d,]+ contributions in the last year$/);
+    // Every week the page places is in the file, and the floor under them.
+    const hrefs = await plot.locator("use").evaluateAll((uses) => uses.map((use) => use.getAttribute("href")!));
+    expect(hrefs.length).toBeGreaterThanOrEqual(53);
+    const file = await (await page.request.get(hrefs[0].split("#")[0])).text();
+    for (const href of hrefs) expect(file).toContain(`<g id="${href.split("#")[1]}">`);
+    expect(file).not.toMatch(/NaN|undefined/);
+  });
+
+  test("its sheet holds GitHub's own figures, the day they were counted and the merged pull requests", async ({ page }) => {
+    await page.goto("/#github");
+    const github = sheet(page, "github");
+    await expect(github.locator(".card-eyebrow")).toHaveText(/^counted by GitHub on \d{1,2} \w{3} \d{4}$/);
+    await expect(github.locator(".metric")).toHaveCount(6);
+    for (const figure of await github.locator(".metric .sr-only + dd .sr-only").allTextContents()) expect(figure).toMatch(/^\d+$/);
+    const pulls = github.locator('a[href*="/pull/"]');
+    expect(await pulls.count()).toBeGreaterThan(0);
+    for (const href of await pulls.evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
+      expect(href).toMatch(/^https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+$/);
     }
   });
+});
 
-  test("the context ring fills as the page is read, and stays out of a screen reader's way", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+test.describe("the sheets", () => {
+  test("a press anywhere on a tile opens its sheet, under its own address, and Escape hands focus back", async ({ page }) => {
     await page.goto("/");
-    const ring = page.locator(".context-ring");
-    // A reading meter that changes with every wheel tick is noise to assistive technology.
-    await expect(ring).toHaveAttribute("aria-hidden", "true");
-    await expect(page.getByRole("progressbar")).toHaveCount(0);
-    await expect(ring).toHaveAttribute("data-read", "0");
-    // Empty at the top: no dot from a zero-length cap.
-    await expect(ring.locator(".context-fill")).toHaveCSS("opacity", "0");
-    const dash = () => ring.locator(".context-fill").evaluate((c) => getComputedStyle(c).strokeDasharray);
-    const empty = await dash();
-    await heading(page, "projects").scrollIntoViewIfNeeded();
-    await expect.poll(async () => Number(await ring.getAttribute("data-read"))).toBeGreaterThan(20);
-    expect(Number(await ring.getAttribute("data-read"))).toBeLessThan(100);
-    await expect(ring.locator(".context-fill")).toHaveCSS("opacity", "1");
-    expect(await dash()).not.toBe(empty);
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect.poll(() => ring.getAttribute("data-read")).toBe("100");
+    const box = (await page.locator(".tile-projects").boundingBox())!;
+    await page.mouse.click(box.x + 20, box.y + box.height - 12);
+    await expect(sheet(page, "projects")).toBeVisible();
+    await expect(sheet(page, "projects")).toBeFocused();
+    await expect(page).toHaveURL(/#projects$/);
+    await page.keyboard.press("Escape");
+    await expect(sheet(page, "projects")).toBeHidden();
+    await expect(details(page, "Projects")).toBeFocused();
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
-  test("the ring follows the page when its height changes without a scroll", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/#toolbox");
-    const ring = page.locator(".context-ring");
-    await expect.poll(async () => Number(await ring.getAttribute("data-read"))).toBeGreaterThan(5);
-    const before = Number(await ring.getAttribute("data-read"));
-    // The page grows below the reader (a row opening, a search clearing): no scroll event, only a taller page.
-    await page.evaluate(() => {
-      const spacer = document.createElement("div");
-      spacer.style.height = "4000px";
-      document.querySelector(".home-column")!.append(spacer);
+  test("opening a sheet queues no hashchange, which could reopen one closed at once", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.addEventListener("hashchange", () => (document.title = "hashchange")));
+    await details(page, "Toolbox").click();
+    await expect(page).toHaveURL(/#toolbox$/);
+    await page.waitForTimeout(200);
+    await expect(page).not.toHaveTitle("hashchange");
+  });
+
+  test("the close button, a press outside and Back all close it", async ({ page }) => {
+    await page.goto("/");
+    await details(page, "Toolbox").click();
+    await page.getByRole("button", { name: "Close Toolbox" }).click();
+    await expect(sheet(page, "toolbox")).toBeHidden();
+    await details(page, "Toolbox").click();
+    await expect(sheet(page, "toolbox")).toBeVisible();
+    await page.mouse.click(4, 4);
+    await expect(sheet(page, "toolbox")).toBeHidden();
+    await details(page, "About me").click();
+    await expect(page).toHaveURL(/#about$/);
+    await page.goBack();
+    await expect(sheet(page, "about")).toBeHidden();
+  });
+
+  test("an address opens its sheet, an old one under the topic's own name, and a reload keeps it", async ({ page }) => {
+    await page.goto("/#case-studies");
+    await expect(page).toHaveURL(/\/#cases$/);
+    await expect(sheet(page, "cases")).toBeVisible();
+    await page.reload();
+    await expect(sheet(page, "cases")).toBeVisible();
+    await page.goto("/?topic=toolbox");
+    await expect(page).toHaveURL(/\/#toolbox$/);
+    await expect(sheet(page, "toolbox")).toBeVisible();
+  });
+
+  for (const [id, label] of TOPICS) {
+    test(`${label}: nothing is cut, and it passes the accessibility audit`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(`/#${id}`);
+      await expect(sheet(page, id)).toBeVisible();
+      const cut = await sheet(page, id).evaluate((el) => {
+        const out = el.scrollWidth > el.clientWidth ? ["the sheet scrolls sideways"] : [];
+        for (const card of el.querySelectorAll(".card")) {
+          const box = card.getBoundingClientRect();
+          for (const inner of card.querySelectorAll("*")) {
+            if (inner.closest("svg, .sr-only") || !inner.checkVisibility()) continue;
+            const r = inner.getBoundingClientRect();
+            if (r.right > box.right + 1 || r.bottom > box.bottom + 1) out.push(inner.textContent!.slice(0, 40));
+          }
+        }
+        return out;
+      });
+      expect(cut).toEqual([]);
+      await expectAxeClean(page);
     });
-    await expect.poll(async () => Number(await ring.getAttribute("data-read"))).toBeLessThan(before - 5);
-  });
+  }
 
-  test("the send button fills only when there is something to send", async ({ page }) => {
-    await page.goto("/");
-    const send = page.getByRole("button", { name: "Ask", exact: true });
-    const empty = await send.evaluate((b) => getComputedStyle(b).backgroundColor);
-    await field(page).fill("   ");
-    expect(await send.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe(empty);
-    await field(page).fill("projects");
-    await expect.poll(() => send.evaluate((b) => getComputedStyle(b).backgroundColor)).not.toBe(empty);
+  test("hold the whole record, with nothing more to open", async ({ page }) => {
+    await page.goto("/#experience");
+    await expect(page.locator("details")).toHaveCount(0);
+    await expect(sheet(page, "experience").locator(".card")).toHaveCount(4);
+    await expect(sheet(page, "recommendations").locator(".recommendation-card")).toHaveCount(15);
+    await expect(sheet(page, "projects").locator(".card-title")).toHaveText(["Mjolnir", "Lupin", "Penny"]);
+    await expect(sheet(page, "cases").locator(".card-title")).toHaveText([
+      "Quality from zero on a security-critical platform",
+      "A memory leak root-caused on a $30M video platform",
+    ]);
+    const groups = sheet(page, "toolbox").locator(".tools > div");
+    expect(await groups.count()).toBeGreaterThan(6);
+    // Every tool the tile names is one the toolbox lists.
+    const listed = (await groups.locator("dd > span").allTextContents()).map((tool) => tool.replace(" · ", ""));
+    for (const tool of await page.locator(".tile-toolbox .tile-body li").allTextContents()) expect(listed).toContain(tool);
   });
+});
 
-  test("the focus ring is the light blue and the footer links are full targets", async ({ page }) => {
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the page is whole and the sheets still open", async ({ page }) => {
     await page.goto("/");
-    const links = page.locator(".home-footer a");
-    await expect(links).toHaveCount(4);
-    for (const height of await links.evaluateAll((all) => all.map((a) => a.getBoundingClientRect().height))) {
-      expect(height).toBeGreaterThanOrEqual(24);
-    }
-    await links.first().focus();
-    const ring = await links.first().evaluate((a) => getComputedStyle(a).outlineColor);
-    const accentInk = await page.evaluate(() => {
-      const probe = document.createElement("span");
-      probe.style.color = "var(--color-accent-ink)";
-      document.body.append(probe);
-      const color = getComputedStyle(probe).color;
-      probe.remove();
-      return color;
-    });
-    expect(ring).toBe(accentInk);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(TOPICS.length);
+    await details(page, "Experience").click();
+    await expect(sheet(page, "experience")).toBeVisible();
   });
 });
 
@@ -756,7 +303,13 @@ test.describe("readability", () => {
     // Light is the page's own ground; the dark one is a stored choice.
     if (scheme === "dark") await page.addInitScript(() => localStorage.setItem("theme", "dark"));
     await page.goto("/");
-    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+    // Every sheet open at once, so its text is measured too.
+    await page.evaluate(() =>
+      document.querySelectorAll<HTMLElement>(".sheet").forEach((sheet) => {
+        sheet.popover = "manual";
+        sheet.showPopover();
+      }),
+    );
     const problems = await page.evaluate(() => {
       const canvas = document.createElement("canvas");
       canvas.width = canvas.height = 1;
@@ -802,7 +355,7 @@ test.describe("readability", () => {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let t = walker.nextNode(); t; t = walker.nextNode()) {
         const el = t.parentElement!;
-        if (!t.textContent?.trim() || el.closest(".sr-only, script, style, .boot, [aria-hidden='true']")) continue;
+        if (!t.textContent?.trim() || el.closest(".sr-only, script, style, [aria-hidden='true']")) continue;
         const box = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
         if (box.width < 2 || cs.visibility === "hidden" || !el.checkVisibility()) continue;
@@ -846,7 +399,8 @@ test.describe("the ground", () => {
     await expect(theme).toHaveAccessibleName("Theme: Light");
     const box = (await theme.boundingBox())!;
     expect(box.y).toBeLessThan(20);
-    expect(box.x + box.width).toBeGreaterThan(page.viewportSize()!.width - 100);
+    // At the right end of the head, beside the reading aids.
+    expect(box.x + box.width).toBeGreaterThan(page.viewportSize()!.width - 110);
     await theme.click();
     await expect(theme).toHaveAccessibleName("Theme: Dark");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

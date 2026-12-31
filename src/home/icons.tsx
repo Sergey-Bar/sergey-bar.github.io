@@ -1,3 +1,4 @@
+import { GitHubIcon } from "@/components/brand-icons";
 import type { TopicId } from "@/home/topics";
 
 /**
@@ -81,14 +82,6 @@ export function MailIcon(props: IconProps) {
   );
 }
 
-export function SparkIcon(props: IconProps) {
-  return (
-    <svg {...svgProps(props)}>
-      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8" />
-    </svg>
-  );
-}
-
 export function RestartIcon(props: IconProps) {
   return (
     <svg {...svgProps(props)}>
@@ -155,9 +148,7 @@ export function TopicIcon({ id, size }: { id: TopicId; size?: number }) {
       return <QuoteIcon size={size} />;
     case "toolbox":
       return <WrenchIcon size={size} />;
-    case "contact":
-      return <MailIcon size={size} />;
-    case "fun":
-      return <SparkIcon size={size} />;
+    case "github":
+      return <GitHubIcon size={size} />;
   }
 }

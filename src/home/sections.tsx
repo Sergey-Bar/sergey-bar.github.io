@@ -1,19 +1,16 @@
-import { Card, More, Section } from "@/home/blocks";
-import { GitHubActivity } from "@/home/github-activity";
+import { Card, Topic } from "@/home/blocks";
+import { GitHubActivity, YearPlot } from "@/home/github-activity";
 import { GitHubIcon, LinkedInIcon } from "@/components/brand-icons";
 import { CountUp } from "@/components/count-up";
 import { ExperienceRecord } from "@/components/experience-record";
 import { MjolnirConsole } from "@/components/mjolnir-console";
 import { RecommendationCard } from "@/components/recommendation-card";
-import { TOOLS } from "@/components/destruction-tools";
-import { PlayButton } from "@/components/play-button";
 import { StatusChip } from "@/components/status-chip";
 import { TechnicalTag } from "@/components/technical-tag";
-import { ToolGroup } from "@/components/tool-group";
-import { ToolboxExplorer } from "@/components/toolbox-explorer";
 import { caseStudies } from "@/content/case-studies";
-import { githubStats } from "@/content/github-stats";
 import { roles } from "@/content/experience";
+import { githubStats } from "@/content/github-stats";
+import { employers } from "@/content/hero";
 import { proofRow } from "@/content/metrics";
 import { mjolnir } from "@/content/mjolnir-facts";
 import { profile } from "@/content/profile";
@@ -23,170 +20,46 @@ import { availability, contact, site } from "@/content/site";
 import { credentials, toolbox } from "@/content/toolbox";
 
 /**
- * The whole record, rendered on the server in the order a reader takes it in.
- * Nothing below is copy that lives only in a component: every figure, role and
- * quote comes from the content modules.
+ * The whole record, rendered on the server: a tile a topic on the page, and the
+ * full text of each in its sheet. Every figure, role and quote comes from the
+ * content modules.
  */
 
-/** A spec-sheet row inside the at-a-glance card. */
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
+function Experience() {
   return (
-    <div className="spec-row">
-      <dt className="data text-muted">{label}</dt>
-      <dd className="flex flex-wrap items-center gap-1.5 t-small text-ink">{children}</dd>
-    </div>
-  );
-}
-
-function AboutSection() {
-  return (
-    <Section id="about" lead={<p>{profile.distinction}</p>}>
-      <Card eyebrow="the record at a glance">
-        <dl className="spec">
-          <Row label="Position">
-            <span className="font-medium">{profile.headline}</span>
-          </Row>
-          <Row label="Based">{site.location}</Row>
-          <Row label="Sectors">
-            {profile.sectors.map((sector) => (
-              <TechnicalTag key={sector}>{sector}</TechnicalTag>
-            ))}
-          </Row>
-          <Row label="Top skills">
-            {profile.topSkills.map((skill) => (
-              <TechnicalTag key={skill}>{skill}</TechnicalTag>
-            ))}
-          </Row>
-          <Row label="Instruments">
-            {profile.instruments.map((instrument) => (
-              <TechnicalTag key={instrument}>{instrument}</TechnicalTag>
-            ))}
-          </Row>
-          <Row label="Languages">
-            {credentials.languages.map((language) => (
-              <TechnicalTag key={language.name}>
-                {language.name} · {language.level}
-              </TechnicalTag>
-            ))}
-          </Row>
-          <Row label="Open to">
-            {availability.roles.map((role) => (
-              <TechnicalTag key={role}>{role}</TechnicalTag>
-            ))}
-          </Row>
-        </dl>
-      </Card>
-      <Card variant="open" eyebrow="the record in numbers" title="Five figures from the record">
-        <dl className="metrics">
-          {proofRow.map((metric) => (
-            <div key={metric.label} className="metric">
-              <dt className="sr-only">{metric.label}</dt>
-              <dd>
-                <span className="metric-value">
-                  <CountUp value={metric.value} />
-                </span>
-                <span className="metric-label">{metric.label}</span>
-                <span className="metric-detail">{metric.detail}</span>
-              </dd>
-            </div>
+    <Topic
+      id="experience"
+      brief={employers.map((employer) => employer.name).join(", ")}
+      detail={
+        <div className="cols-2">
+          {roles.map((role) => (
+            <ExperienceRecord key={role.company} role={role} />
           ))}
-        </dl>
-      </Card>
-    </Section>
-  );
-}
-
-function ProjectsSection() {
-  return (
-    <Section
-      id="projects"
-      lead={
-        <p>
-          Three open-source products I built and maintain. All three are on GitHub, and each
-          states its own limits. A tool that rounds itself up is not worth reading.
-        </p>
+        </div>
       }
     >
-      {projects.map((project) => (
-        <Card
-          key={project.slug}
-          eyebrow={project.kind}
-          title={project.name}
-          stat={project.stat}
-        >
-          {project.slug === "mjolnir" ? (
-            <div className="mb-4">
-              <StatusChip tone="success" label={`v${mjolnir.package.version} published`} />
+      <ol className="roles">
+        {roles.map((role, i) => (
+          <li key={role.company}>
+            <span className="role-logo">
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export, brand assets */}
+              <img src={employers[i].logo} alt="" width={employers[i].iw} height={employers[i].ih} style={{ height: employers[i].h * 0.62, width: "auto" }} />
+            </span>
+            <div className="role-head">
+              <h3>{role.company}</h3>
+              <p className="role-period">{role.period}</p>
             </div>
-          ) : null}
-          <p className="t-body font-medium text-ink">{project.tagline}</p>
-          {/* The proof is on the card, not behind a click: a real scan, a real screen. */}
-          {project.slug === "mjolnir" ? <MjolnirConsole /> : null}
-          {project.shot ? (
-            <figure className="shot">
-              {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-              <img src={project.shot.src} alt={project.shot.alt} width={1440} height={project.shot.height} loading="lazy" decoding="async" />
-            </figure>
-          ) : null}
-          <More label="How it works, and the numbers">
-            <p className="t-body text-muted">{project.about}</p>
-            <dl className="facts">
-              {project.facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt className="data text-muted">{fact.label}</dt>
-                  <dd className="mt-1 t-small font-medium text-ink tabular-nums">{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-            {project.slug !== "lupin" ? null : (
-              <figure className="evidence-panel mt-8">
-                <figcaption className="t-title">How evidence moves through Lupin</figcaption>
-                <ol className="evidence-flow">
-                  <li>
-                    <strong>Test producers</strong>
-                    <span>Playwright · JUnit · Allure · k6 · ZAP</span>
-                  </li>
-                  <li>
-                    <strong>Shared result model</strong>
-                    <span>Results and persisted run evidence</span>
-                  </li>
-                  <li>
-                    <strong>Quality gates</strong>
-                    <span>Policies that inform release decisions</span>
-                  </li>
-                </ol>
-                <p className="mt-5 t-small text-muted">
-                  Architecture overview. What is not built yet is listed in the repository&apos;s
-                  capability register.
-                </p>
-              </figure>
-            )}
-          </More>
-          <div className="card-actions">
-            <a href={project.repo} className="action action-primary">
-              <GitHubIcon size={15} />
-              Open on GitHub
-            </a>
-            {project.demo ? (
-              <a href={project.demo} className="action action-secondary">
-                Try the demo
-              </a>
-            ) : null}
-            <span className="data text-muted">{project.repoLabel}</span>
-          </div>
-        </Card>
-      ))}
-      <GitHubCard />
-    </Section>
+            <p className="role-title">{role.role}</p>
+            <p>{role.brief}</p>
+          </li>
+        ))}
+      </ol>
+    </Topic>
   );
 }
 
-/**
- * The public record beyond the three products, as GitHub's own API counts it.
- * The build refreshes the reading (`npm run stats:sync`) and the card says
- * when it was taken.
- */
-function GitHubCard() {
+/** The public record, as GitHub's own API counts it. The build refreshes the reading (`npm run stats:sync`). */
+function GitHub() {
   const measured = new Date(githubStats.measuredAt).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
@@ -201,363 +74,367 @@ function GitHubCard() {
     [githubStats.upstreamProjects.length, "projects that merged them", "Each one reviewed by its own maintainers."],
     [githubStats.ownRepos, "public repositories", "Written and maintained by me."],
   ] as const;
-  // The code and test changes are shown; what the others are is said, not left to a click.
+  // The code and test changes are listed; what the others are is said beside them.
   const pulls = githubStats.mergedPulls;
   const shown = pulls.filter((pull) => /^(fix|tests?)\b/i.test(pull.title)).slice(0, 6);
   const others = githubStats.mergedUpstream - shown.length;
   const docs = pulls.filter((pull) => /^docs?\b/i.test(pull.title)).length;
   return (
-    <Card eyebrow={`counted by GitHub on ${measured}`} title="GitHub, measured">
-      <GitHubActivity />
-      <dl className="metrics metrics-3 mt-7">
-        {figures.map(([value, label, detail]) => (
-          <div key={label} className="metric">
-            <dt className="sr-only">{label}</dt>
-            <dd>
-              <span className="metric-value">
-                <CountUp value={String(value)} />
-              </span>
-              <span className="metric-label">{label}</span>
-              <span className="metric-detail">{detail}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {shown.length > 0 && (
+    <Topic
+      id="github"
+      detail={
         <>
-          <h4 className="mt-7 t-small font-semibold text-ink">What the merged pull requests changed</h4>
-          <ul className="mt-3 grid gap-2.5">
-            {shown.map((pull) => (
-              <li key={`${pull.repo}#${pull.number}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                <a href={`https://github.com/${pull.repo}/pull/${pull.number}`} className="link-underline t-small text-ink">
-                  {pull.title}
-                </a>
-                <span className="data text-muted">
-                  {pull.repo} #{pull.number}
-                </span>
-              </li>
-            ))}
-          </ul>
-          {docs > 0 && (
-            <p className="mt-4 t-small text-muted">
-              {docs} of the other {others} fix documentation: a link, an anchor or an image that pointed at
-              something no longer there. Every project is listed below.
-            </p>
-          )}
-        </>
-      )}
-      <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Projects that merged my pull requests">
-        {githubStats.upstreamProjects.map((project) => (
-          <li key={project}>
-            <TechnicalTag href={`https://github.com/${project}/pulls?q=is%3Apr+is%3Amerged+author%3A${githubStats.user}`}>
-              {project}
-            </TechnicalTag>
-          </li>
-        ))}
-      </ul>
-      <div className="card-actions">
-        <a href={contact.github} className="action action-secondary">
-          <GitHubIcon size={15} />
-          Open my GitHub profile
-        </a>
-      </div>
-    </Card>
-  );
-}
-
-function CasesSection() {
-  return (
-    <Section
-      id="cases"
-      lead={
-        <p>
-          Two cases from opposite ends of the job. In one I was the sole quality owner on a
-          platform that had no QA infrastructure. In the other I led four QA engineers on a $30M
-          video platform with thousands of installations.
-        </p>
-      }
-    >
-      {caseStudies.map((study, index) => (
-        <Card
-          key={study.slug}
-          eyebrow={`case ${index + 1} of ${caseStudies.length}`}
-          title={study.title}
-          stat={study.stat}
-        >
-          <dl className="case">
-            <div>
-              <dt>Problem</dt>
-              <dd>{study.problem}</dd>
-            </div>
-            <div>
-              <dt>Outcome</dt>
-              <dd className="case-outcome">{study.outcome}</dd>
-            </div>
-          </dl>
-          <More label="How, and the evidence">
-            <p className="case-context">{study.context}</p>
-            <dl className="case">
-              <div>
-                <dt>Approach</dt>
-                <dd>
-                  <ul>
-                    {study.approach.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-              <div>
-                <dt>Evidence</dt>
-                <dd>
-                  <ul className="case-evidence">
-                    {study.evidence.map((item) => (
-                      <li key={item.label}>
-                        <strong>
-                          {item.href ? (
-                            <a href={item.href} className="link-underline">
-                              {item.label}
-                            </a>
-                          ) : (
-                            item.label
-                          )}
-                        </strong>
-                        <span>{item.detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
+          <Card title="The year on GitHub">
+            <GitHubActivity />
+          </Card>
+          <Card eyebrow={`counted by GitHub on ${measured}`} title="GitHub, measured">
+            <dl className="metrics metrics-3">
+              {figures.map(([value, label, detail]) => (
+                <div key={label} className="metric">
+                  <dt className="sr-only">{label}</dt>
+                  <dd>
+                    <span className="metric-value">
+                      <CountUp value={String(value)} />
+                    </span>
+                    <span className="metric-label">{label}</span>
+                    <span className="metric-detail">{detail}</span>
+                  </dd>
+                </div>
+              ))}
             </dl>
-          </More>
-        </Card>
-      ))}
-    </Section>
-  );
-}
-
-function ExperienceSection() {
-  return (
-    <Section
-      id="experience"
-      lead={
-        <p>
-          I started in 2021 as a QA engineer on a training platform with 1M+ users. Since
-          then I have led four QA engineers on an enterprise video platform, and I am now the
-          sole quality owner on a defense platform. References are available on request, and the
-          full record is on LinkedIn.
-        </p>
-      }
-    >
-      {/* A sequence, so it is drawn as one: a rail, a mark per role, the present one filled. */}
-      <ol className="timeline">
-        {roles.map((role) => (
-          <li key={`${role.company}-${role.period}`}>
-            <ExperienceRecord role={role} />
-          </li>
-        ))}
-      </ol>
-      <Card title="Education and languages">
-        <div className="grid gap-8 sm:grid-cols-2">
-          <div>
-            <h4 className="data text-muted">Education</h4>
-            <ul className="mt-3 flex flex-col gap-1.5">
-              {credentials.education.map((item) => (
-                <li key={item.school} className="t-small text-ink">
-                  {item.detail}
-                  <span className="data ml-2 text-muted">
-                    {item.school} {item.years}
+          </Card>
+          <Card title="What the merged pull requests changed">
+            <ul className="grid gap-2.5">
+              {shown.map((pull) => (
+                <li key={`${pull.repo}#${pull.number}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                  <a href={`https://github.com/${pull.repo}/pull/${pull.number}`} className="link-underline t-small text-ink">
+                    {pull.title}
+                  </a>
+                  <span className="data text-muted">
+                    {pull.repo} #{pull.number}
                   </span>
                 </li>
               ))}
             </ul>
-          </div>
-          <div>
-            <h4 className="data text-muted">Languages</h4>
-            <ul className="mt-3 flex flex-col gap-1.5">
-              {credentials.languages.map((item) => (
-                <li key={item.name} className="t-small text-ink">
-                  {item.name}
-                  <span className="ml-2 text-muted">{item.level}</span>
+            {docs > 0 && (
+              <p className="mt-4 t-small text-muted">
+                {docs} of the other {others} fix documentation: a link, an anchor or an image that pointed at
+                something no longer there. Every project is listed below.
+              </p>
+            )}
+            <ul className="mt-6 flex flex-wrap gap-1.5" aria-label="Projects that merged my pull requests">
+              {githubStats.upstreamProjects.map((project) => (
+                <li key={project}>
+                  <TechnicalTag href={`https://github.com/${project}/pulls?q=is%3Apr+is%3Amerged+author%3A${githubStats.user}`}>
+                    {project}
+                  </TechnicalTag>
                 </li>
               ))}
             </ul>
-          </div>
+            <div className="card-actions">
+              <a href={contact.github} className="action action-secondary">
+                <GitHubIcon size={15} />
+                Open my GitHub profile
+              </a>
+            </div>
+          </Card>
+        </>
+      }
+    >
+      <p className="github-total">
+        <strong>{githubStats.activity.contributions.toLocaleString("en-US")}</strong> contributions in the last year
+      </p>
+      <YearPlot />
+      <dl className="github-figures">
+        <div>
+          <dt>days, current streak</dt>
+          <dd>{githubStats.activity.current.days}</dd>
         </div>
-      </Card>
-    </Section>
+        <div>
+          <dt>public commits</dt>
+          <dd>{githubStats.commitsLastYear.toLocaleString("en-US")}</dd>
+        </div>
+        <div>
+          <dt>merged upstream</dt>
+          <dd>{githubStats.mergedUpstream}</dd>
+        </div>
+      </dl>
+    </Topic>
   );
 }
 
-function RecommendationsSection() {
-  const featured = recommendations.slice(0, 3);
-  const rest = recommendations.slice(3);
+function Cases() {
   return (
-    <Section
-      id="recommendations"
-      lead={
-        <p>
-          {recommendations.length} LinkedIn recommendations from managers and colleagues,
-          transcribed as written. Three of them first:
-        </p>
+    <Topic
+      id="cases"
+      brief={caseStudies.map((study) => `${study.stat.value} ${study.stat.label.split(",")[0]}`).join("; ")}
+      detail={
+        <div className="cols-2">
+          {caseStudies.map((study, index) => (
+            <Card
+              key={study.slug}
+              eyebrow={`case ${index + 1} of ${caseStudies.length}`}
+              title={study.title}
+              stat={study.stat}
+            >
+              <p className="case-context">{study.context}</p>
+              <dl className="case">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>{study.problem}</dd>
+                </div>
+                <div>
+                  <dt>Outcome</dt>
+                  <dd className="case-outcome">{study.outcome}</dd>
+                </div>
+                <div>
+                  <dt>Approach</dt>
+                  <dd>
+                    <ul>
+                      {study.approach.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Evidence</dt>
+                  <dd>
+                    <ul className="case-evidence">
+                      {study.evidence.map((item) => (
+                        <li key={item.label}>
+                          <strong>{item.label}</strong>
+                          <span>{item.detail}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
+            </Card>
+          ))}
+        </div>
       }
     >
-      {/* A deck where the screen has room for it: see `.stack` in the stylesheet. */}
-      <div className="stack">
-        {featured.map((recommendation) => (
-          <Card key={recommendation.name}>
-            <RecommendationCard recommendation={recommendation} />
-          </Card>
+      <ul className="rows">
+        {caseStudies.map((study) => (
+          <li key={study.slug}>
+            <h3>{study.title}</h3>
+            <p>
+              <strong>{study.stat.value}</strong> {study.stat.label}
+            </p>
+          </li>
         ))}
-      </div>
-      <Card>
-        <details className="recommendations-more">
-          <summary>
-            <span className="recommendations-show">Read the other {rest.length}</span>
-            <span className="recommendations-hide">Show the featured three</span>
-            <span className="recommendations-toggle" aria-hidden="true">
-              +
-            </span>
-          </summary>
-          <div className="recommendations-grid">
-            {rest.map((recommendation) => (
+      </ul>
+    </Topic>
+  );
+}
+
+function Projects() {
+  return (
+    <Topic
+      id="projects"
+      brief={projects.map((project) => project.name).join(", ")}
+      detail={
+        <div className="cols-3">
+          {projects.map((project) => (
+            <Card key={project.slug} eyebrow={project.kind} title={project.name} stat={project.stat}>
+              {project.slug === "mjolnir" ? (
+                <div className="mb-4">
+                  <StatusChip tone="success" label={`v${mjolnir.package.version} published`} />
+                </div>
+              ) : null}
+              <p className="t-body font-medium text-ink">{project.tagline}</p>
+              <p className="mt-3 t-small text-muted">{project.about}</p>
+              {/* The proof: a real scan, a real screen. */}
+              {project.slug === "mjolnir" ? <MjolnirConsole /> : null}
+              {project.shot ? (
+                <figure className="shot">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
+                  <img src={project.shot.src} alt={project.shot.alt} width={1440} height={project.shot.height} loading="lazy" decoding="async" />
+                </figure>
+              ) : null}
+              <dl className="facts">
+                {project.facts.map((fact) => (
+                  <div key={fact.label}>
+                    <dt className="data text-muted">{fact.label}</dt>
+                    <dd className="mt-1 t-small font-medium text-ink tabular-nums">{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="card-actions">
+                <a href={project.repo} className="action action-primary">
+                  <GitHubIcon size={15} />
+                  Open on GitHub
+                </a>
+                {project.demo ? (
+                  <a href={project.demo} className="action action-secondary">
+                    Try the demo
+                  </a>
+                ) : null}
+              </div>
+            </Card>
+          ))}
+        </div>
+      }
+    >
+      <ul className="rows">
+        {projects.map((project) => (
+          <li key={project.slug}>
+            <h3>
+              {project.name} <span>{project.kind}</span>
+            </h3>
+            <p>{project.tagline}</p>
+            <p className="row-stat">
+              <strong>{project.stat.value}</strong> {project.stat.label}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Topic>
+  );
+}
+
+function Recommendations() {
+  // Two whole sentences, as they were written.
+  const quotes = [
+    { from: recommendations[1], text: recommendations[1].quote.split("\n")[0] },
+    { from: recommendations[2], text: recommendations[2].quote.split("\n").at(-1) },
+  ];
+  return (
+    <Topic
+      id="recommendations"
+      brief={`${recommendations.length} on LinkedIn`}
+      detail={
+        <>
+          <div className="cols-2">
+            {recommendations.map((recommendation) => (
               <RecommendationCard key={recommendation.name} recommendation={recommendation} />
             ))}
           </div>
-        </details>
-        <a className="action action-secondary mt-5" href={contact.linkedin}>
-          <LinkedInIcon size={16} />
-          View them on LinkedIn
-        </a>
-      </Card>
-    </Section>
-  );
-}
-
-function ToolboxSection() {
-  return (
-    <Section
-      id="toolbox"
-      lead={
-        <p>
-          Every tool here is one I have used on real work, grouped by the job it does: Playwright
-          and Python for release gates, dotMemory and dotTrace for a memory leak, Wireshark for
-          the network. Search covers all {toolbox.length} groups.
-        </p>
-      }
-    >
-      <Card>
-        <ToolboxExplorer
-          groups={toolbox.map((group) => ({
-            id: group.id,
-            search: [
-              group.title,
-              ...group.items.map((item) => (typeof item === "string" ? item : item.label)),
-            ]
-              .join(" ")
-              .toLowerCase(),
-            content: <ToolGroup group={group} />,
-          }))}
-        />
-      </Card>
-    </Section>
-  );
-}
-
-function ContactSection() {
-  return (
-    <Section
-      id="contact"
-      lead={
-        <p>
-          LinkedIn is the best way to reach me. For my CV, write to{" "}
-          <a href={`mailto:${contact.email}?subject=CV%20request`} className="link-underline">
-            {contact.email}
-          </a>{" "}
-          or message me there, and I will send it as a file. The work itself is on GitHub.
-        </p>
-      }
-    >
-      <Card variant="feature" eyebrow="open to">
-        <ul className="flex flex-wrap gap-1.5" aria-label="Open to">
-          {availability.roles.map((role) => (
-            <li key={role}>
-              <TechnicalTag>{role}</TechnicalTag>
-            </li>
-          ))}
-        </ul>
-        <div className="card-actions">
-          <a href={contact.linkedin} className="action action-primary">
+          <a className="action action-secondary" href={contact.linkedin}>
             <LinkedInIcon size={16} />
-            Connect on LinkedIn
+            View them on LinkedIn
           </a>
-          <a href={`mailto:${contact.email}?subject=CV%20request`} className="action action-secondary">
-            Request my CV by email
-          </a>
-          <a href={contact.github} className="action action-secondary">
-            <GitHubIcon size={16} />
-            Explore GitHub
-          </a>
-        </div>
-      </Card>
-    </Section>
+        </>
+      }
+    >
+      <ul className="rows">
+        {quotes.map(({ from, text }) => (
+          <li key={from.name}>
+            <blockquote>“{text}”</blockquote>
+            <p>
+              {from.name}, {from.role.split(" | ")[0]}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Topic>
   );
 }
 
-function FunSection() {
+function Toolbox() {
   return (
-    <Section
-      id="fun"
-      lead={<p>A stress test you are allowed to fail. It is for after hours, and it is timed.</p>}
+    <Topic
+      id="toolbox"
+      brief={profile.topSkills.join(", ")}
+      detail={
+        <Card>
+          <dl className="tools">
+            {toolbox.map((group) => (
+              <div key={group.id}>
+                <dt>{group.title}</dt>
+                <dd>
+                  {group.items.map((item, n) => (
+                    <span key={typeof item === "string" ? item : item.label}>
+                      {n ? " · " : null}
+                      {typeof item === "string" ? item : <a href={item.href} className="link-underline">{item.label}</a>}
+                    </span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      }
     >
-      <article className="card fun-card">
-        <div className="fun-grid">
-          <div className="fun-copy">
-            <p className="data card-eyebrow">After hours</p>
-            <h3 className="card-title">Wreck the release machine</h3>
-            <p className="fun-text">
-              A mock early-2000s desktop, <code>bugs.exe</code> and <code>release-gate.yml</code>{" "}
-              included, and nine tools to take it down to zero integrity. Streaks are named the way QA
-              names them, from Smoke test to Chaos monkey, and a run climbs from Intern to Legend.
-            </p>
-            <ul className="fun-tools" aria-label="The nine tools">
-              {TOOLS.map((tool) => (
-                <li key={tool.id}>
-                  <tool.Icon className="fun-tool-icon" />
-                  {tool.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="fun-zone">
-            <PlayButton />
-            <ul className="fun-keys" aria-label="Controls">
-              <li>
-                <kbd>Tab</kbd> next tool
-              </li>
-              <li>
-                <kbd>Esc</kbd> back to the page
-              </li>
-            </ul>
-            <p className="fun-note">It loads only when pressed. Nothing is saved, nothing is sent.</p>
-          </div>
+      <ul className="flex flex-wrap gap-1.5">
+        {["Playwright", "TypeScript", "Python", "SQL", "pytest", "GitHub Actions", "Jenkins", "Docker", "Postman", "k6", "Claude Code", "MCP"].map((tool) => (
+          <li key={tool}>
+            <TechnicalTag>{tool}</TechnicalTag>
+          </li>
+        ))}
+      </ul>
+    </Topic>
+  );
+}
+
+/** One row of the record at a glance. */
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="spec-row">
+      <dt className="data text-muted">{label}</dt>
+      <dd className="flex flex-wrap items-center gap-1.5 t-small text-ink">{children}</dd>
+    </div>
+  );
+}
+
+const tags = (items: readonly string[]) => items.map((item) => <TechnicalTag key={item}>{item}</TechnicalTag>);
+
+function About() {
+  return (
+    <Topic
+      id="about"
+      brief={`${site.location}. ${credentials.languages.map((language) => language.name).join(", ")}`}
+      detail={
+        <Card>
+          <p className="t-body mb-5">{profile.distinction}</p>
+          <dl className="spec">
+            <Row label="Position">
+              <span className="font-medium">{profile.headline}</span>
+            </Row>
+            <Row label="Based">{site.location}</Row>
+            <Row label="Experience">
+              {proofRow[0].value} {proofRow[0].label}
+            </Row>
+            <Row label="Open to">{tags(availability.roles)}</Row>
+            <Row label="Sectors">{tags(profile.sectors)}</Row>
+            <Row label="Top skills">{tags(profile.topSkills)}</Row>
+            <Row label="Instruments">{tags(profile.instruments)}</Row>
+            <Row label="Languages">{tags(credentials.languages.map((language) => `${language.name} · ${language.level}`))}</Row>
+            <Row label="Education">
+              {tags(credentials.education.map((item) => `${item.detail} · ${item.school} ${item.years}`))}
+            </Row>
+          </dl>
+        </Card>
+      }
+    >
+      <dl className="glance">
+        <div>
+          <dt>Sectors</dt>
+          <dd>{profile.sectors.join(", ")}</dd>
         </div>
-      </article>
-    </Section>
+        <div>
+          <dt>{site.location}</dt>
+          <dd>{credentials.languages.map((language) => language.name).join(", ")}</dd>
+        </div>
+      </dl>
+    </Topic>
   );
 }
 
 export function Sections() {
   return (
-    <>
-      <AboutSection />
-      <CasesSection />
-      <ProjectsSection />
-      <ExperienceSection />
-      <RecommendationsSection />
-      <ToolboxSection />
-      <ContactSection />
-      <FunSection />
-    </>
+    <div className="board">
+      <Experience />
+      <div className="stack">
+        <Cases />
+        <Recommendations />
+        <About />
+      </div>
+      <Projects />
+      <Toolbox />
+      <GitHub />
+    </div>
   );
 }
