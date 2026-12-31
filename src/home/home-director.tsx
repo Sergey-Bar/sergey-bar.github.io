@@ -31,7 +31,8 @@ export function HomeDirector() {
         // The sheet takes focus, so the arrow keys scroll it and a screen reader names it.
         sheet.scrollTop = 0;
         sheet.focus({ preventScroll: true });
-        if (location.hash !== `#${sheet.id}`) location.hash = sheet.id;
+        // Not `location.hash =`: its late hashchange would reopen a sheet closed at once.
+        if (location.hash !== `#${sheet.id}`) history.pushState(history.state, "", `#${sheet.id}`);
       } else if (location.hash === `#${sheet.id}`) {
         clear();
       }

@@ -206,6 +206,15 @@ test.describe("the sheets", () => {
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
+  test("opening a sheet queues no hashchange, which could reopen one closed at once", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.addEventListener("hashchange", () => (document.title = "hashchange")));
+    await details(page, "Toolbox").click();
+    await expect(page).toHaveURL(/#toolbox$/);
+    await page.waitForTimeout(200);
+    await expect(page).not.toHaveTitle("hashchange");
+  });
+
   test("the close button, a press outside and Back all close it", async ({ page }) => {
     await page.goto("/");
     await details(page, "Toolbox").click();
