@@ -1,51 +1,49 @@
 import type { ReactNode } from "react";
 
-import { TopicIcon } from "@/home/icons";
-import { topicById, topics, type TopicId } from "@/home/topics";
-import { images } from "@/content/hero";
+import { ArrowRightIcon } from "@/home/icons";
+import { topicById, type TopicId } from "@/home/topics";
+import { CloseIcon } from "@/components/icons";
 
 /**
- * The portrait at avatar size, the same file the hero paints (a cache hit),
- * cropped to the face. It stands in the sidebar and in the phone's top bar.
+ * One topic: a tile on the page with the gist, and a sheet over the page with
+ * the whole of it. The sheet is a native popover, so it opens, closes on Escape
+ * or a press outside, and hands focus back without a script.
  */
-export function Avatar({ size = 36 }: { size?: number }) {
-  return (
-    <span className="avatar" aria-hidden="true" style={{ width: size, height: size }}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
-      <img src={images.portrait} alt="" width={size} height={size} decoding="async" />
-    </span>
-  );
-}
-
-/**
- * One section of the page: a number, the topic's name as its heading and a
- * lead paragraph, then the cards. The section is the target of its topic's
- * anchor, and its heading takes focus when the ask bar jumps to it.
- */
-export function Section({
+export function Topic({
   id,
-  lead,
+  brief,
+  detail,
   children,
 }: {
   id: TopicId;
-  lead: ReactNode;
+  /** The tile's one line where there is no room for its body (a phone). */
+  brief?: string;
+  /** The sheet's content. */
+  detail: ReactNode;
+  /** The tile's body. */
   children: ReactNode;
 }) {
-  const topic = topicById[id];
-  const number = String(topics.findIndex((t) => t.id === id) + 1).padStart(2, "0");
+  const { label } = topicById[id];
   return (
-    <section className="doc-section" id={id} data-section={id} aria-labelledby={`${id}-heading`}>
-      <header className="section-head">
-        <p className="section-number" aria-hidden="true">
-          <TopicIcon id={id} size={15} />
-          {number}
-        </p>
-        <h2 id={`${id}-heading`} className="section-title" tabIndex={-1}>
-          {topic.label}
-        </h2>
-        <div className="section-lead">{lead}</div>
+    <section className={`tile tile-${id}`} aria-labelledby={`${id}-title`}>
+      <header className="tile-head">
+        <h2 id={`${id}-title`}>{label}</h2>
+        <button type="button" className="tile-open" popoverTarget={id} aria-label={`Details: ${label}`}>
+          <span>Details</span>
+          <ArrowRightIcon size={14} />
+        </button>
       </header>
-      <div className="section-body">{children}</div>
+      {brief ? <p className="tile-brief">{brief}</p> : null}
+      <div className={brief ? "tile-body tile-full" : "tile-body"}>{children}</div>
+      <div id={id} popover="auto" role="dialog" aria-labelledby={`${id}-heading`} className="sheet" tabIndex={-1}>
+        <header className="sheet-head">
+          <h2 id={`${id}-heading`}>{label}</h2>
+          <button type="button" className="page-control" popoverTarget={id} popoverTargetAction="hide" aria-label={`Close ${label}`}>
+            <CloseIcon size={18} />
+          </button>
+        </header>
+        <div className="sheet-body">{detail}</div>
+      </div>
     </section>
   );
 }
@@ -55,11 +53,8 @@ export function Card({
   title,
   eyebrow,
   stat,
-  variant,
   children,
 }: {
-  /** "open" drops the box (a band of figures); "feature" is the one tinted panel. */
-  variant?: "open" | "feature";
   title?: string;
   eyebrow?: string;
   /** One figure the card leads with: the hierarchy is title, number, detail. */
@@ -67,7 +62,7 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <article className={variant ? `card card-${variant}` : "card"}>
+    <article className="card">
       {eyebrow || title ? (
         <header className="card-head">
           {eyebrow ? <p className="data card-eyebrow">{eyebrow}</p> : null}
@@ -82,21 +77,5 @@ export function Card({
       ) : null}
       {children}
     </article>
-  );
-}
-
-/** The rest of a long card behind one line, so a section can be scanned first. */
-export function More({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <details className="more">
-      <summary>
-        <span className="more-show">{label}</span>
-        <span className="more-hide">Show less</span>
-        <span className="more-toggle" aria-hidden="true">
-          +
-        </span>
-      </summary>
-      <div className="more-body">{children}</div>
-    </details>
   );
 }

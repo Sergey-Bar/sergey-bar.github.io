@@ -29,8 +29,6 @@ export const contact = {
   email: "Sergeybaris@gmail.com",
   /** Where a barrier or a mistake on the site can be reported in the open. */
   questions: "https://github.com/Sergey-Bar/sergey-bar.github.io/issues/new",
-  /** The runs of the workflow that checks this site before it is published. */
-  checks: "https://github.com/Sergey-Bar/sergey-bar.github.io/actions/workflows/verify.yml",
 } as const;
 
 export const availability = {

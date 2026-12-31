@@ -18,6 +18,8 @@ export type Role = {
   scope: string;
   ownership: string[];
   impact: string[];
+  /** The one line the page shows, restating `scope`, `ownership` and `impact`. */
+  brief: string;
 };
 
 export const roles: readonly Role[] = [
@@ -25,6 +27,7 @@ export const roles: readonly Role[] = [
     company: "Israeli Air Force",
     role: "Senior QA Engineer · Outsourced civilian contractor",
     period: "2025–Present",
+    brief: "Sole quality owner. QA from zero, 1,200+ Playwright tests, a release-critical defect blocked.",
     scope:
       "A full-stack data analysis platform with mobile and web clients in a security-critical environment, with zero pre-existing QA infrastructure.",
     ownership: [
@@ -50,6 +53,7 @@ export const roles: readonly Role[] = [
     company: "Nova Ltd.",
     role: "QA Engineer · Outsourced contractor",
     period: "2025",
+    brief: "Metrology and process-control software for fabs including Samsung, Intel and TSMC.",
     scope:
       "Semiconductor metrology and process-control software deployed to tier-1 fabs including Samsung, Intel and TSMC. A maternity-cover role.",
     ownership: [
@@ -66,6 +70,7 @@ export const roles: readonly Role[] = [
     company: "Teledyne FLIR",
     role: "QA Engineer, then QA Technical Lead and Scrum Master",
     period: "2022–2025",
+    brief: "Led 4 QA engineers. 4 major releases with zero critical production defects.",
     scope:
       "United VMS (Latitude, Horizon and Meridian), an enterprise video management and security platform with thousands of installations across defense, industrial and commercial sectors, at roughly $30M in annual revenue.",
     ownership: [
@@ -88,6 +93,7 @@ export const roles: readonly Role[] = [
     company: "Enabley",
     role: "Junior QA Engineer",
     period: "2021–2022",
+    brief: "First QA hire on a training platform with 1M+ active users in 25 languages.",
     scope:
       "An enterprise mobile-first training and knowledge platform with 1M+ active users across 25 languages, built on a microservices architecture.",
     ownership: [
